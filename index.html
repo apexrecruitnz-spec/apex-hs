@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4E79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apex H&amp;S">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Apex H&amp;S</title>
+<style>
+  :root { --navy:#1F4E79; --navy2:#163a5c; --bg:#F4F6F9; --card:#fff; --ink:#17212b; --muted:#66727f; --line:#e3e8ee;
+          --red:#b3261e; --redbg:#fdecea; --amber:#8a5a00; --amberbg:#fff4d6; --green:#1e6b3a; --greenbg:#e3f4e8; --accent:#F2A93B; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
+  header { background:var(--navy); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 18px 16px; position:sticky; top:0; z-index:5; }
+  header .row { display:flex; align-items:center; gap:10px; max-width:640px; margin:0 auto; }
+  header h1 { font-size:19px; margin:0; font-weight:700; flex:1; }
+  header .sub { opacity:.8; font-size:13px; }
+  header button.back { background:none; border:0; color:#fff; font-size:16px; padding:6px 8px 6px 0; cursor:pointer; }
+  main { max-width:640px; margin:0 auto; padding:14px 14px calc(30px + env(safe-area-inset-bottom)); }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 1px 2px rgba(16,24,40,.06); }
+  .card h2 { font-size:15px; margin:0 0 12px; color:var(--navy); font-weight:700; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tile { border:0; border-radius:14px; background:var(--navy); color:#fff; min-height:78px; font-size:16px; font-weight:600; padding:12px; cursor:pointer; text-align:left; display:flex; flex-direction:column; justify-content:space-between; }
+  .tile:active { background:var(--navy2); }
+  .tile small { font-weight:400; opacity:.75; font-size:12px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stat { background:var(--bg); border-radius:10px; padding:10px 6px; text-align:center; }
+  .stat b { display:block; font-size:21px; } .stat span { font-size:12px; color:var(--muted); }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+  .Green { background:var(--greenbg); color:var(--green); } .Amber { background:var(--amberbg); color:var(--amber); } .Red { background:var(--redbg); color:var(--red); }
+  .item { padding:10px 0; border-top:1px solid var(--line); font-size:15px; } .item:first-of-type { border-top:0; }
+  .muted { color:var(--muted); font-size:13px; } .late { color:var(--red); font-weight:600; font-size:13px; }
+  label.f { display:block; font-size:13px; color:var(--muted); margin:0 0 6px; font-weight:600; }
+  select, textarea { width:100%; font:inherit; font-size:16px; border:1.5px solid var(--line); border-radius:10px; padding:12px; background:#fff; color:var(--ink); }
+  textarea { min-height:150px; resize:vertical; }
+  .mic-wrap { display:flex; flex-direction:column; align-items:center; padding:8px 0 4px; }
+  .mic { width:112px; height:112px; border-radius:50%; border:0; background:var(--navy); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(31,78,121,.35); }
+  .mic svg { width:46px; height:46px; }
+  .mic.on { background:var(--red); animation:pulse 1.3s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(179,38,30,.45)} 70%{box-shadow:0 0 0 22px rgba(179,38,30,0)} 100%{box-shadow:0 0 0 0 rgba(179,38,30,0)} }
+  .mic-label { margin-top:10px; font-weight:600; color:var(--navy); }
+  .help { background:var(--bg); border-radius:10px; padding:10px 12px; font-size:14px; color:#3b4652; margin-bottom:12px; }
+  .btn { width:100%; border:0; border-radius:12px; background:var(--navy); color:#fff; font-size:17px; font-weight:700; padding:16px; cursor:pointer; }
+  .btn.secondary { background:#fff; color:var(--navy); border:2px solid var(--navy); }
+  .btn:disabled { opacity:.5; }
+  .stack > * + * { margin-top:12px; }
+  .done { text-align:center; }
+  .done .tick { width:64px; height:64px; border-radius:50%; background:var(--greenbg); color:var(--green); display:inline-flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; }
+  .q { background:var(--amberbg); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-weight:600; color:#5c3d00; }
+  .spinner { width:44px; height:44px; border:4px solid var(--line); border-top-color:var(--navy); border-radius:50%; animation:spin 1s linear infinite; margin:10px auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .err { background:var(--redbg); color:var(--red); border-radius:10px; padding:12px; font-weight:600; }
+  a.link { color:var(--navy); font-weight:600; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header><div class="row"><button class="back hidden" id="back" aria-label="Back">‹ Back</button><div style="flex:1"><h1 id="title">Apex H&amp;S</h1><div class="sub" id="subtitle">Health &amp; Safety</div></div></div></header>
+<main id="app"><div class="card"><div class="spinner"></div><p class="muted" style="text-align:center">Loading…</p></div></main>
+
+<script>
+/* ===== settings ===== */
+const API = 'https://script.google.com/macros/s/AKfycbzu0A6ayCatjqHUsVmzGFeNGZOIowS__C96KQ1hhuczteI-QUpfGfHE8uZ6RvEHqY8/exec';
+
+/* ===== personal key: from the link, remembered on this device ===== */
+const qs = new URLSearchParams(location.search);
+let KEY = qs.get('k') || '';
+try { if (KEY) localStorage.setItem('apexhs_k', KEY); else KEY = localStorage.getItem('apexhs_k') || ''; } catch (e) {}
+
+const $app = document.getElementById('app'), $title = document.getElementById('title'), $sub = document.getElementById('subtitle'), $back = document.getElementById('back');
+let STATUS = null;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function call(body) {
+  const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ k: KEY }, body)) });
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+function header(title, sub, back) { $title.textContent = title; $sub.textContent = sub || 'Health & Safety'; $back.classList.toggle('hidden', !back); $back.onclick = back || null; window.scrollTo(0, 0); }
+function showError(msg, retry) {
+  $app.innerHTML = '<div class="card stack"><div class="err">' + esc(msg) + '</div>' + (retry ? '<button class="btn secondary" id="retry">Try again</button>' : '') + '</div>';
+  if (retry) document.getElementById('retry').onclick = retry;
+}
+function loading(msg) { $app.innerHTML = '<div class="card" style="text-align:center"><div class="spinner"></div><p><b>' + esc(msg) + '</b></p><p class="muted">Keep this screen open.</p></div>'; }
+
+/* ===== speech (free, built into the phone's browser) ===== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function attachMic(btn, labelEl, textarea) {
+  if (!SR) { btn.closest('.mic-wrap').innerHTML = '<p class="muted" style="text-align:center">Tip: tap the box below, then the 🎤 on your keyboard to talk.</p>'; return () => {}; }
+  let rec = null, on = false, base = '';
+  const stop = () => { on = false; btn.classList.remove('on'); labelEl.textContent = 'Tap to talk'; try { rec && rec.stop(); } catch (e) {} };
+  btn.onclick = () => {
+    if (on) return stop();
+    rec = new SR(); rec.lang = 'en-NZ'; rec.continuous = true; rec.interimResults = true;
+    base = textarea.value ? textarea.value.replace(/\s*$/, ' ') : '';
+    rec.onresult = ev => {
+      let fin = '', interim = '';
+      for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + ' '; else interim += t; }
+      textarea.value = (base + fin + interim).replace(/\s+/g, ' ').trimStart();
+    };
+    rec.onerror = ev => { stop(); if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') labelEl.textContent = 'Microphone blocked – allow it in your browser settings, or type'; };
+    rec.onend = () => { if (on) { try { base = textarea.value.replace(/\s*$/, ' '); rec.start(); } catch (e) { stop(); } } };
+    try { rec.start(); on = true; btn.classList.add('on'); labelEl.textContent = 'Listening… tap to stop'; } catch (e) { stop(); }
+  };
+  return stop;
+}
+const MIC_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>';
+
+/* ===== home ===== */
+async function home(refresh) {
+  header('Kia ora' + (STATUS ? ' ' + STATUS.first : ''), STATUS ? STATUS.company + ' Health & Safety' : '');
+  if (!STATUS || refresh) { loading('Loading your H&S…'); try { STATUS = await call({ action: 'status' }); } catch (e) { return showError(e.message, () => home(true)); } }
+  const S = STATUS; header('Kia ora ' + S.first, S.company + ' Health & Safety');
+  let h = '<div class="card"><h2>Report something – tap, then talk</h2><div class="grid">' +
+    S.types.map((t, i) => '<button class="tile" data-i="' + i + '">' + esc(t.label) + '<small>Tap and talk</small></button>').join('') + '</div></div>';
+  if (S.needsInfo.length) h += '<div class="card"><h2>Finish these reports</h2>' + S.needsInfo.map((n, i) =>
+    '<div class="item"><b>' + esc(n.title) + '</b><div class="muted">Missing: ' + esc(n.missing.join(', ')) + '</div><button class="btn secondary" style="margin-top:8px;padding:10px" data-fix="' + i + '">Add details</button></div>').join('') + '</div>';
+  const m = S.month;
+  h += '<div class="card"><h2>This month <span class="pill ' + esc(m.rag) + '" style="float:right">' + esc(m.rag) + '</span></h2><div class="stats">' +
+    '<div class="stat"><b>' + m.talks + '/' + m.talksTarget + '</b><span>Toolbox talks</span></div>' +
+    '<div class="stat"><b>' + m.talkSites + '/' + m.sitesTarget + '</b><span>Different sites</span></div>' +
+    '<div class="stat"><b>' + (S.car ? (S.car.days < 0 ? '!' : S.car.days) : '–') + '</b><span>' + (S.car ? (S.car.days < 0 ? 'Car check overdue' : 'Days to car check') : 'No car') + '</span></div></div></div>';
+  h += '<div class="card"><h2>My actions</h2>' + (S.actions.length ? S.actions.map(a => '<div class="item">' + esc(a.title) +
+    '<div class="' + (a.late ? 'late' : 'muted') + '">' + (a.late ? 'Overdue – was due ' : 'Due ') + esc(a.due) + (a.client ? ' · ' + esc(a.client) : '') + '</div></div>').join('') : '<p class="muted">Nothing open. Nice work.</p>') + '</div>';
+  if (S.sitesDue.length) h += '<div class="card"><h2>Site inspections due</h2>' + S.sitesDue.map(x => '<div class="item">' + esc(x.site) + '<div class="' + (x.late ? 'late' : 'muted') + '">Due ' + esc(x.due) + '</div></div>').join('') + '</div>';
+  if (S.isOwner && S.team.length) h += '<div class="card"><h2>Team this month</h2>' + S.team.map(t => '<div class="item" style="display:flex;justify-content:space-between;align-items:center"><span>' + esc(t.name) +
+    '<br><span class="muted">' + t.talks + ' talks · ' + t.sites + ' sites · ' + t.overdue + ' overdue</span></span><span class="pill ' + esc(t.rag) + '">' + esc(t.rag) + '</span></div>').join('') +
+    (S.dashboard ? '<p><a class="link" href="' + esc(S.dashboard) + '" target="_blank">Open full dashboard</a></p>' : '') + '</div>';
+  h += '<p class="muted" style="text-align:center">Tip: add this page to your home screen.</p>';
+  $app.innerHTML = h;
+  $app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => report(S.types[+b.dataset.i]));
+  $app.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => { const n = S.needsInfo[+b.dataset.fix]; addDetails({ ref: n.ref, title: n.title, missing: n.missing }); });
+}
+
+/* ===== new report ===== */
+function report(t) {
+  const S = STATUS;
+  header(t.label, 'Tap the microphone and talk', () => { stopMic(); home(); });
+  let h = '<div class="card stack">';
+  if (t.needsSite) h += '<div><label class="f" for="site">Client and site</label><select id="site"><option value="">Choose, or just say it</option>' +
+    S.sites.map(s => '<option>' + esc(s) + '</option>').join('') + '</select></div>';
+  if (t.needsWorker) h += '<div><label class="f" for="worker">Worker involved</label><select id="worker"><option value="">Choose, or just say it</option>' +
+    S.workers.map(w => '<option>' + esc(w) + '</option>').join('') + '</select></div>';
+  h += '<div class="help">' + esc(t.help.replace(/^Tap the microphone on your keyboard and talk\.\s*/, '')) + '</div>' +
+    '<div class="mic-wrap"><button class="mic" id="mic" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel">Tap to talk</div></div>' +
+    '<div><label class="f" for="text">What you said (you can fix words here)</label><textarea id="text" placeholder="Your words appear here as you talk…"></textarea></div>' +
+    '<button class="btn" id="send">Send report</button></div>';
+  $app.innerHTML = h;
+  const ta = document.getElementById('text');
+  const stopMic = attachMic(document.getElementById('mic'), document.getElementById('miclabel'), ta);
+  document.getElementById('send').onclick = async () => {
+    stopMic();
+    const text = ta.value.trim();
+    if (!text) { ta.focus(); ta.placeholder = 'Tap the microphone and say what happened first'; return; }
+    const site = (document.getElementById('site') || {}).value || '', worker = (document.getElementById('worker') || {}).value || '';
+    header(t.label, 'Sending…');
+    loading('Claude is filling in the form… about 20–40 seconds');
+    try { const r = await call({ action: 'report', type: t.label, site: site, worker: worker, text: text }); STATUS = null; result(r); }
+    catch (e) { header(t.label, '', () => home(true)); showError(e.message); }
+  };
+}
+
+/* ===== result + follow-up questions ===== */
+function result(r) {
+  header('Saved', r.type || '', () => home(true));
+  let h = '<div class="card done stack"><div class="tick">✓</div><div><b>' + esc(r.title) + '</b></div>' +
+    '<div class="muted">Saved, filed and the PDF is in Drive. <a class="link" href="' + esc(r.link) + '" target="_blank">View PDF</a></div></div>';
+  if (r.missing && r.missing.length && r.ref) { $app.innerHTML = h; return addDetails(r, true); }
+  if (r.missing && r.missing.length) h += '<div class="card"><h2>Still missing</h2>' + r.missing.map(q => '<div class="q">' + esc(q) + '</div>').join('') + '<p class="muted">Send a new request with these details.</p></div>';
+  h += '<button class="btn" id="home">Done</button>';
+  $app.innerHTML = h;
+  document.getElementById('home').onclick = () => home(true);
+}
+
+function addDetails(r, append) {
+  header(append ? 'Almost done' : 'Add details', r.title, () => { stopMic(); home(true); });
+  const box = document.createElement('div');
+  box.innerHTML = '<div class="card stack"><h2>A few things are missing</h2>' + r.missing.map(q => '<div class="q">' + esc(q) + '</div>').join('') +
+    '<div class="mic-wrap"><button class="mic" id="mic2" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel2">Tap to talk</div></div>' +
+    '<textarea id="text2" placeholder="Say the missing details…"></textarea><button class="btn" id="send2">Add to report</button>' +
+    '<button class="btn secondary" id="later">Do it later</button></div>';
+  if (append) $app.appendChild(box); else { $app.innerHTML = ''; $app.appendChild(box); }
+  const ta = document.getElementById('text2');
+  const stopMic = attachMic(document.getElementById('mic2'), document.getElementById('miclabel2'), ta);
+  document.getElementById('later').onclick = () => { stopMic(); home(true); };
+  document.getElementById('send2').onclick = async () => {
+    stopMic();
+    const text = ta.value.trim(); if (!text) { ta.focus(); return; }
+    loading('Adding the details…');
+    try { const u = await call({ action: 'fix', ref: r.ref, text: text }); u.type = r.type; STATUS = null; result(u); }
+    catch (e) { showError(e.message, () => home(true)); }
+  };
+}
+
+/* ===== start ===== */
+if (!KEY) { header('Apex H&S', ''); showError('Open this app from your personal link (ask the office for it). After that it remembers you on this phone.'); }
+else home();
+if ('serviceWorker' in navigator) { /* not needed – kept simple so updates show straight away */ }
+</script>
+</body>
+</html>
