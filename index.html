@@ -158,11 +158,38 @@ function report(t) {
     const text = ta.value.trim();
     if (!text) { ta.focus(); ta.placeholder = 'Tap the microphone and say what happened first'; return; }
     const site = (document.getElementById('site') || {}).value || '', worker = (document.getElementById('worker') || {}).value || '';
-    header(t.label, 'Sending…');
-    loading('Claude is filling in the form… about 20–40 seconds');
-    try { const r = await call({ action: 'report', type: t.label, site: site, worker: worker, text: text }); STATUS = null; result(r); }
-    catch (e) { header(t.label, '', () => home(true)); showError(e.message); }
+    send(t, { action: 'report', type: t.label, site: site, worker: worker, text: text, extra: [] });
   };
+}
+
+/* Sends the report. If required details are missing, nothing is saved yet: the consultant is asked for them first. */
+async function send(t, req) {
+  header(t.label, 'Sending…');
+  loading(req.extra.length ? 'Checking your report again…' : 'Claude is filling in the form… about 20–40 seconds');
+  try {
+    const r = await call(req);
+    if (r.pending) return askMissing(t, req, r);
+    STATUS = null; result(r);
+  } catch (e) { header(t.label, '', () => home(true)); showError(e.message); }
+}
+
+function askMissing(t, req, r) {
+  header('Before we save', t.label, () => { stopMic(); home(); });
+  $app.innerHTML = '<div class="card stack"><h2>Please add these details</h2>' +
+    '<p class="muted">Nothing is saved yet. Say the missing details and we\'ll finish the report.</p>' +
+    r.missing.map(q => '<div class="q">' + esc(q) + '</div>').join('') +
+    '<div class="mic-wrap"><button class="mic" id="mic3" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel3">Tap to talk</div></div>' +
+    '<textarea id="text3" placeholder="Say the missing details…"></textarea>' +
+    '<button class="btn" id="send3">Add and finish</button>' +
+    '<button class="btn secondary" id="anyway">I don\'t know – save without it</button></div>';
+  const ta = document.getElementById('text3');
+  const stopMic = attachMic(document.getElementById('mic3'), document.getElementById('miclabel3'), ta);
+  document.getElementById('send3').onclick = () => {
+    stopMic();
+    const more = ta.value.trim(); if (!more) { ta.focus(); return; }
+    send(t, Object.assign({}, req, { extra: req.extra.concat([more]) }));
+  };
+  document.getElementById('anyway').onclick = () => { stopMic(); send(t, Object.assign({}, req, { saveAnyway: true })); };
 }
 
 /* ===== result + follow-up questions ===== */
