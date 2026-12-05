@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061E44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apex H&amp;S">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Apex H&amp;S</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#061E44; --navy2:#03122b; --bg:#F4F6F9; --card:#fff; --ink:#17212b; --muted:#66727f; --line:#e3e8ee;
+          --red:#b3261e; --redbg:#fdecea; --amber:#8a5a00; --amberbg:#fff4d6; --green:#1e6b3a; --greenbg:#e3f4e8; --accent:#F2A93B;
+          --sign-red:#C8102E; --sign-yellow:#F6C400; --sign-blue:#0057A8; --sign-green:#00703C;
+          --head:'Barlow Semi Condensed','Arial Narrow',-apple-system,sans-serif; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
+  header { background:var(--navy); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 18px 16px; position:sticky; top:0; z-index:5; }
+  header .row { display:flex; align-items:center; gap:10px; max-width:640px; margin:0 auto; }
+  header h1 { font-family:var(--head); font-size:24px; line-height:1.1; margin:0; font-weight:700; flex:1; letter-spacing:.01em; }
+  header .mark { height:38px; width:auto; display:block; }
+  header .sub { opacity:.8; font-size:14px; }
+  header button.back { background:none; border:0; color:#fff; font-size:16px; padding:6px 8px 6px 0; cursor:pointer; }
+  main { max-width:640px; margin:0 auto; padding:14px 14px calc(30px + env(safe-area-inset-bottom)); }
+  details.guide { background:var(--bg); border-radius:10px; padding:0; }
+  details.guide > summary { list-style:none; cursor:pointer; padding:12px 14px; font-weight:700; color:var(--navy); display:flex; justify-content:space-between; align-items:center; }
+  details.guide > summary::-webkit-details-marker { display:none; }
+  details.guide > summary::after { content:'Show'; font-size:14px; font-weight:600; color:var(--muted); }
+  details.guide[open] > summary::after { content:'Hide'; }
+  .guide-body { padding:0 14px 12px; font-size:14px; }
+  .guide-body h3 { font-family:var(--head); font-size:16px; color:var(--navy); margin:12px 0 6px; }
+  .guide-body ul { margin:0; padding-left:20px; } .guide-body li { margin:3px 0; }
+  .guide-body ul.must { list-style:none; padding-left:0; } .guide-body ul.must li::before { content:'✓ '; color:var(--green); font-weight:700; }
+  .guide-body details { border-top:1px solid var(--line); } .guide-body details summary { cursor:pointer; padding:8px 0; font-weight:600; }
+  .guide-body details ul { padding-bottom:8px; }
+  .rem { border-left:4px solid var(--red); background:var(--redbg); border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+  .rem.unfinished { border-left-color:var(--accent); background:var(--amberbg); }
+  .rem b { display:block; font-size:16px; } .rem .muted { color:#4d5763; }
+  .rem .btn { margin-top:8px; padding:10px; font-size:16px; }
+  .card.reminders h2 { color:var(--red); }
+  .seg { display:flex; background:#fff; border-radius:12px; padding:4px; margin-bottom:12px; box-shadow:0 1px 2px rgba(16,24,40,.06); }
+  .seg button { flex:1; border:0; background:none; padding:10px; border-radius:9px; font:inherit; font-weight:700; color:var(--navy); cursor:pointer; }
+  .seg button.on { background:var(--navy); color:#fff; }
+  details.person { border-top:1px solid var(--line); } details.person:first-of-type { border-top:0; }
+  details.person > summary { list-style:none; cursor:pointer; padding:12px 0; display:flex; align-items:center; gap:10px; }
+  details.person > summary::-webkit-details-marker { display:none; }
+  details.person > summary .nm { flex:1; } details.person > summary .nm b { display:block; }
+  .mini { font-size:14px; color:var(--muted); }
+  .mini .bad { color:var(--red); font-weight:700; } .mini .warn { color:var(--amber); font-weight:700; }
+  .stats.five { grid-template-columns:repeat(3,1fr); margin-bottom:10px; }
+  .who { display:inline-block; font-size:14px; font-weight:700; background:var(--bg); color:var(--navy); border-radius:20px; padding:2px 8px; margin-bottom:4px; }
+  .rec { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .todo { padding:12px 0; border-top:1px solid var(--line); } .todo:first-child { border-top:0; }
+  .bar { height:10px; background:var(--bg); border-radius:99px; overflow:hidden; margin-top:6px; } .bar.thin { height:5px; margin-top:6px; }
+  .bar i { display:block; height:100%; border-radius:99px; }
+  .donebadge { color:var(--green); white-space:nowrap; }
+  .sumrow { border-top:1px solid var(--line); padding:12px 0; }
+  .sumrow input { width:120px; min-height:44px; padding:8px; font-size:16px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  .sumbtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .sumbtns .btn { width:auto; padding:0 14px; min-height:44px; font-size:16px; margin:0; display:inline-flex; align-items:center; }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 1px 2px rgba(16,24,40,.06); }
+  .card h2, .sec h2 { font-family:var(--head); font-size:19px; margin:0 0 10px; color:var(--navy); font-weight:700; display:flex; align-items:center; gap:8px; }
+  .sec { margin:22px 2px 8px; } .sec > h2 { margin-bottom:8px; } .sec h2 .pill, .card h2 .pill { margin-left:auto; }
+  .list { background:#fff; border-radius:12px; padding:2px 14px; } .list .item:first-child { border-top:0; }
+  .sub2 { font-size:14px; color:var(--muted); margin:-4px 0 10px; }
+  .sbtn { flex:none; min-height:44px; padding:0 14px; border:2px solid var(--navy); border-radius:10px; background:#fff; color:var(--navy); font:inherit; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; text-decoration:none; }
+  .sbtn:active { background:var(--bg); }
+  .more { width:100%; min-height:44px; border:0; background:none; color:var(--navy); font:inherit; font-size:14px; font-weight:700; cursor:pointer; text-decoration:underline; }
+  .sos { display:flex; gap:12px; align-items:center; background:var(--sign-red); color:#fff; border-radius:12px; padding:12px 14px; font-weight:700; }
+  .sos a { color:#fff; margin-left:auto; flex:none; border:2px solid #fff; border-radius:10px; padding:8px 12px; text-decoration:none; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .grid .wide { grid-column:1 / -1; min-height:84px; flex-direction:row; align-items:center; justify-content:flex-start; gap:14px; }
+  .tile { border:0; border-radius:14px; background:var(--navy); color:#fff; min-height:104px; font-family:var(--head); font-size:19px; font-weight:700; line-height:1.1; padding:14px; cursor:pointer; text-align:left; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+  .tile svg { width:30px; height:30px; flex:none; }
+  .tile.t-red { background:var(--sign-red); } .tile.t-yellow { background:var(--sign-yellow); color:#111; } .tile.t-blue { background:var(--sign-blue); } .tile.t-green { background:var(--sign-green); }
+  .tile:focus-visible, .btn:focus-visible, .sbtn:focus-visible, .mic:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .tile:active { filter:brightness(.88); }
+  
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stat { background:var(--bg); border-radius:10px; padding:10px 6px; text-align:center; }
+  .stat b { display:block; font-family:var(--head); font-size:24px; } .stat span { font-size:14px; color:var(--muted); }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:14px; font-weight:700; white-space:nowrap; }
+  .Green { background:var(--greenbg); color:var(--green); } .Amber { background:var(--amberbg); color:var(--amber); } .Red { background:var(--redbg); color:var(--red); }
+  .item { padding:12px 0; border-top:1px solid var(--line); font-size:16px; } .item:first-of-type { border-top:0; }
+  .muted { color:var(--muted); font-size:14px; } .late { color:var(--red); font-weight:700; font-size:14px; }
+  label.f { display:block; font-size:14px; color:var(--muted); margin:0 0 6px; font-weight:600; }
+  select, textarea { width:100%; font:inherit; font-size:16px; border:1.5px solid var(--line); border-radius:10px; padding:12px; background:#fff; color:var(--ink); }
+  textarea { min-height:150px; resize:vertical; }
+  .mic-wrap { display:flex; flex-direction:column; align-items:center; padding:8px 0 4px; }
+  .mic { width:112px; height:112px; border-radius:50%; border:0; background:var(--navy); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(6,30,68,.35); }
+  .mic svg { width:46px; height:46px; }
+  .mic.on { background:var(--red); animation:pulse 1.3s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(179,38,30,.45)} 70%{box-shadow:0 0 0 22px rgba(179,38,30,0)} 100%{box-shadow:0 0 0 0 rgba(179,38,30,0)} }
+  .mic-label { margin-top:10px; font-family:var(--head); font-size:19px; font-weight:700; color:var(--navy); }
+  .help { background:var(--bg); border-radius:10px; padding:10px 12px; font-size:14px; color:#3b4652; margin-bottom:12px; }
+  .btn { width:100%; border:0; border-radius:12px; background:var(--navy); color:#fff; font-size:16px; font-weight:700; padding:16px; cursor:pointer; }
+  .btn.secondary { background:#fff; color:var(--navy); border:2px solid var(--navy); }
+  .btn:disabled { opacity:.5; }
+  .stack > * + * { margin-top:12px; }
+  .done { text-align:center; }
+  .done .tick { width:64px; height:64px; border-radius:50%; background:var(--greenbg); color:var(--green); display:inline-flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; }
+  .q { background:var(--amberbg); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-weight:600; color:#5c3d00; }
+  .spinner { width:44px; height:44px; border:4px solid var(--line); border-top-color:var(--navy); border-radius:50%; animation:spin 1s linear infinite; margin:10px auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .err { background:var(--redbg); color:var(--red); border-radius:10px; padding:12px; font-weight:600; }
+  a.link { color:var(--navy); font-weight:600; }
+  .hidden { display:none !important; }
+  @media (prefers-reduced-motion: reduce) { .mic.on, .spinner { animation:none; } }
+</style>
+</head>
+<body>
+<header><div class="row"><button class="back hidden" id="back" aria-label="Back">‹ Back</button><img class="mark hidden" id="mark" alt="Apex Recruitment" src="data:image/png;base64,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"><div style="flex:1"><h1 id="title">Apex H&amp;S</h1><div class="sub" id="subtitle">Health &amp; Safety</div></div></div></header>
+<main id="app"><div class="card"><div class="spinner"></div><p class="muted" style="text-align:center">Loading…</p></div></main>
+
+<script>
+/* ===== settings ===== */
+const API = 'https://script.google.com/macros/s/AKfycbzu0A6ayCatjqHUsVmzGFeNGZOIowS__C96KQ1hhuczteI-QUpfGfHE8uZ6RvEHqY8/exec';
+
+/* ===== personal key: from the link, remembered on this device ===== */
+const qs = new URLSearchParams(location.search);
+let KEY = qs.get('k') || '';
+try { if (KEY) localStorage.setItem('apexhs_k', KEY); else KEY = localStorage.getItem('apexhs_k') || ''; } catch (e) {}
+
+const $mark = document.getElementById('mark'), $app = document.getElementById('app'), $title = document.getElementById('title'), $sub = document.getElementById('subtitle'), $back = document.getElementById('back');
+let STATUS = null;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function call(body) {
+  const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ k: KEY }, body)) });
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+function header(title, sub, back) { $title.textContent = title; $sub.textContent = sub || 'Health & Safety'; $back.classList.toggle('hidden', !back); $mark.classList.toggle('hidden', !!back); $back.onclick = back || null; window.scrollTo(0, 0); }
+function showError(msg, retry) {
+  $app.innerHTML = '<div class="card stack"><div class="err">' + esc(msg) + '</div>' + (retry ? '<button class="btn secondary" id="retry">Try again</button>' : '') + '</div>';
+  if (retry) document.getElementById('retry').onclick = retry;
+}
+function loading(msg) { $app.innerHTML = '<div class="card" style="text-align:center"><div class="spinner"></div><p><b>' + esc(msg) + '</b></p><p class="muted">Keep this screen open.</p></div>'; }
+
+/* ===== speech (free, built into the phone's browser) ===== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function attachMic(btn, labelEl, textarea) {
+  if (!SR) { btn.closest('.mic-wrap').innerHTML = '<p class="muted" style="text-align:center">Tip: tap the box below, then the 🎤 on your keyboard to talk.</p>'; return () => {}; }
+  let rec = null, on = false, base = '';
+  const stop = () => { on = false; btn.classList.remove('on'); labelEl.textContent = 'Tap to talk'; try { rec && rec.stop(); } catch (e) {} };
+  btn.onclick = () => {
+    if (on) return stop();
+    rec = new SR(); rec.lang = 'en-NZ'; rec.continuous = true; rec.interimResults = true;
+    base = textarea.value ? textarea.value.replace(/\s*$/, ' ') : '';
+    rec.onresult = ev => {
+      let fin = '', interim = '';
+      for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + ' '; else interim += t; }
+      textarea.value = (base + fin + interim).replace(/\s+/g, ' ').trimStart();
+    };
+    rec.onerror = ev => { stop(); if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') labelEl.textContent = 'Microphone blocked – allow it in your browser settings, or type'; };
+    rec.onend = () => { if (on) { try { base = textarea.value.replace(/\s*$/, ' '); rec.start(); } catch (e) { stop(); } } };
+    try { rec.start(); on = true; btn.classList.add('on'); labelEl.textContent = 'Listening… tap to stop'; } catch (e) { stop(); }
+  };
+  return stop;
+}
+const MIC_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>';
+
+/* ===== Report buttons: safety-sign colours, so the urgent ones stand out ===== */
+const I = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const TILE = {
+  'Incident or injury': ['t-red', I('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>')],
+  'Hazard': ['t-yellow', I('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>')],
+  'Toolbox talk': ['t-green', I('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>')],
+  'Site inspection': ['t-green', I('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>')],
+  'PPE request': ['t-blue', I('<path d="M3 17h18M5 17v-3a7 7 0 0 1 14 0v3M10 7.3V5h4v2.3"/>')],
+  'Car check': ['', I('<path d="M5 17h14M3 17v-4l2-5h14l2 5v4"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>')],
+  'Qualification': ['', I('<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M14 10h5M14 14h3"/>')]
+};
+const TILE_ORDER = ['Incident or injury', 'Hazard', 'Toolbox talk', 'Site inspection', 'PPE request', 'Car check', 'Qualification'];
+function tilesHtml(S) {
+  const idx = S.types.map((t, i) => i).sort((a, b) => {
+    const x = TILE_ORDER.indexOf(S.types[a].label), y = TILE_ORDER.indexOf(S.types[b].label);
+    return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+  return '<section class="sec"><h2>Report something</h2><p class="sub2">Tap one, then talk.</p><div class="grid">' + idx.map((i, n) => {
+    const t = S.types[i], st = TILE[t.label] || ['', ''];
+    return '<button class="tile ' + st[0] + (n === 0 ? ' wide' : '') + '" data-i="' + i + '">' + st[1] + '<span>' + esc(t.label) + '</span></button>'; }).join('') + '</div></section>';
+}
+/* Shows the first few rows of a list, with "Show all" for the rest. */
+function capped(rows, n, key) {
+  if (rows.length <= n || OPEN[key]) return rows.join('');
+  return rows.slice(0, n).join('') + '<button class="more" data-more="' + key + '">Show all ' + rows.length + '</button>';
+}
+const OPEN = {};
+function bindMore(redraw) { $app.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { const y = window.scrollY; OPEN[b.dataset.more] = true; redraw(); window.scrollTo(0, y); }); }
+const uniq = (arr, key) => arr.filter((x, i, a) => a.findIndex(y => key(y) === key(x)) === i);
+
+/* ===== To do this month: monthly requirements with a progress bar ===== */
+function todoHtml(S) {
+  const T = S.todo || []; if (!T.length) return '';
+  return '<section class="sec"><h2>To do this month <span class="pill ' + esc(S.month.rag) + '">' + esc(S.month.rag) + '</span></h2><div class="list">' + T.map(t => {
+    const pct = Math.min(100, Math.round(100 * t.done / Math.max(1, t.target)));
+    return '<div class="todo"><div class="rec"><span>' + esc(t.title) + '</span><b>' + (t.complete ? '<span class="donebadge">✓ Completed</span>' : t.done + ' of ' + t.target) + '</b></div>' +
+      '<div class="bar"><i style="width:' + pct + '%;background:' + (t.complete ? 'var(--green)' : 'var(--accent)') + '"></i></div></div>';
+  }).join('') + '</div></section>';
+}
+/* Countdown bar for Coming up: empty at 45 days out, full on the due date. */
+function countdownBar(days) {
+  const pct = Math.max(4, Math.min(100, Math.round(100 * (45 - days) / 45)));
+  return '<div class="bar thin"><i style="width:' + pct + '%;background:' + (days <= 7 ? 'var(--red)' : days <= 14 ? 'var(--accent)' : 'var(--navy)') + '"></i></div>';
+}
+
+/* ===== reminders: overdue, or started and left unfinished for 5+ days ===== */
+function remindersHtml(S) {
+  const R = S.reminders || []; if (!R.length) return '';
+  return '<div class="card reminders"><h2>Overdue (' + R.length + ')</h2>' + R.map((r, i) =>
+    '<div class="rem ' + (r.kind === 'unfinished' ? 'unfinished' : '') + '"><b>' + (r.kind === 'overdue' ? '' : 'Unfinished: ') + esc(r.title) + '</b>' +
+    '<div class="muted">' + esc(r.detail) + '</div>' +
+    (r.actionId ? '<button class="btn secondary" data-rem="' + i + '">Mark done</button>' : r.fix ? '<button class="btn secondary" data-rem="' + i + '">Add details</button>' : r.draft ? '<button class="btn secondary" data-rem="' + i + '">Finish report</button>' : r.start ? '<button class="btn secondary" data-rem="' + i + '">Start ' + esc(r.start.toLowerCase()) + ' now</button>' : '') +
+    '</div>').join('') + '</div>';
+}
+
+/* ===== Mark an action done, saying what was done (investigations: what was found) ===== */
+function closeAction(a) {
+  const inv = /investigation/i.test(a.type || '');
+  header('Mark done', '', () => { stopMic(); home(); });
+  $app.innerHTML = '<div class="card stack"><h2>' + esc(a.title) + '</h2>' +
+    '<p class="muted">' + (inv ? 'What did the investigation find, and what has been done so it doesn\'t happen again?' : 'What was done?') + ' This is saved with the action.</p>' +
+    '<div class="mic-wrap"><button class="mic" id="mic4" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel4">Tap to talk</div></div>' +
+    '<textarea id="text4" placeholder="' + (inv ? 'What the investigation found and what was done…' : 'What was done…') + '"></textarea>' +
+    '<button class="btn" id="send4">Mark done</button></div>';
+  const ta = document.getElementById('text4');
+  const stopMic = attachMic(document.getElementById('mic4'), document.getElementById('miclabel4'), ta);
+  document.getElementById('send4').onclick = async () => {
+    stopMic(); const outcome = ta.value.trim(); if (!outcome) { ta.focus(); return; }
+    loading('Saving…');
+    try { const r = await call({ action: 'closeAction', id: a.id, outcome: outcome }); STATUS = null; message('Done', r.message); }
+    catch (e) { showError(e.message); }
+  };
+}
+function message(title, text, link) {
+  header(title, '', () => home(true));
+  $app.innerHTML = '<div class="card done stack"><div class="tick">✓</div><div>' + esc(text) + '</div>' +
+    (link ? '<div><a class="link" href="' + esc(link) + '" target="_blank">Open the PDF</a></div>' : '') + '</div><button class="btn" id="home">Back to home</button>';
+  document.getElementById('home').onclick = () => home(true);
+}
+
+/* ===== Owner: authorise corrective actions (hazards: and record who was given feedback; incidents: then send to the client) ===== */
+function authorise(w) {
+  const haz = w.kind === 'hazard';
+  header(haz ? 'Authorise hazard actions' : 'Authorise incident', w.title, () => { stopMic(); home(); });
+  let h = '<div class="card stack"><h2>' + esc(w.title) + '</h2><div class="muted">Reported by ' + esc(w.who) + ' · ' + esc(w.date) +
+    (w.pdf ? ' · <a class="link" href="' + esc(w.pdf) + '" target="_blank">Read the PDF first</a>' : '') + '</div>' +
+    (w.notifiable ? '<div class="rem"><b>Possibly notifiable to WorkSafe – check before sending.</b></div>' : '') +
+    '<h2 style="margin-top:6px">Corrective actions</h2>' + (w.actions.length ? '<ul>' + w.actions.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : '<p class="muted">None recorded.</p>');
+  if (haz) h += '<label class="f" for="fb">Feedback given to (names, including the person who reported it)</label>' +
+    '<div class="mic-wrap"><button class="mic" id="mic5" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel5">Tap to talk</div></div>' +
+    '<textarea id="fb">' + esc(w.reporter || '') + '</textarea>';
+  else h += '<p>' + (w.authorised ? 'Already authorised. ' : '') + (w.sendTo ? 'It will then be emailed to <b>' + esc(w.sendTo) + '</b> and marked as sent.' :
+    '<b>No client contact email is on file for this site</b>, so it can be authorised but not sent yet. Add the contact on the ClientSites tab, then come back to send it.') + '</p>';
+  h += '<button class="btn" id="go">' + (haz ? 'Authorise' : (w.authorised ? 'Send to client' : (w.sendTo ? 'Authorise and send to client' : 'Authorise'))) + '</button></div>';
+  $app.innerHTML = h;
+  const ta = document.getElementById('fb');
+  const stopMic = haz ? attachMic(document.getElementById('mic5'), document.getElementById('miclabel5'), ta) : () => {};
+  document.getElementById('go').onclick = async () => {
+    stopMic();
+    if (haz && !ta.value.trim()) { ta.focus(); return; }
+    loading(haz ? 'Authorising…' : 'Authorising and sending…');
+    try { const r = await call({ action: 'authorise', sheet: w.sheet, id: w.id, feedbackTo: haz ? ta.value.trim() : '' }); STATUS = null; message('Authorised', r.message); }
+    catch (e) { showError(e.message); }
+  };
+}
+
+/* ===== Owner: monthly summaries (Monthly H&S summary + Site Safe SSSP Forms 5, 6, 8, 2, 4) ===== */
+let SUM_MONTH = 0;
+function summariesHtml(O) {
+  const M = O.summaries || []; if (!M.length) return '';
+  const m = M[SUM_MONTH] || M[0];
+  const rows = [Object.assign({ company: true }, m.company)].concat(m.clients);
+  return '<section class="sec"><h2>Monthly summaries</h2><div class="list" style="padding:12px 14px">' +
+    '<div class="seg" style="box-shadow:none;background:var(--bg)">' + M.map((x, i) => '<button data-sm="' + i + '" class="' + (x === m ? 'on' : '') + '">' + esc(x.label) + '</button>').join('') + '</div>' +
+    '<p class="muted">Enter the hours worked, make the PDF, check it, then send. Each one covers SSSP Forms 2, 4, 5, 6 and 8.</p>' +
+    rows.map((r, i) => '<div class="sumrow"><div class="rec"><b>' + (r.company ? 'Company-wide (for you)' : esc(r.client)) + '</b>' +
+      '<span class="pill ' + (r.sent ? 'Green">Sent ' + esc(r.sent) : r.id ? 'Amber">Made – not sent' : 'Red">Not made') + '</span></div>' +
+      '<div class="sumbtns"><input inputmode="decimal" data-hrs="' + i + '" placeholder="' + (r.company ? 'Hours' : 'Hours worked') + '" value="' + esc(r.hours || '') + '">' +
+      '<button class="btn" data-mk="' + i + '">' + (r.id ? 'Make again' : 'Make summary') + '</button>' +
+      (r.link ? '<a class="btn secondary" style="text-decoration:none;text-align:center" href="' + esc(r.link) + '" target="_blank">PDF</a>' : '') +
+      (r.id && !r.company ? '<button class="btn secondary" data-send="' + i + '">' + (r.sent ? 'Send again' : 'Send to client') + '</button>' : '') + '</div></div>').join('') +
+    (m.clients.length ? '' : '<p class="muted">No clients with active sites or reports this month.</p>') + '</div></section>';
+}
+function bindSummaries(S) {
+  const O = S.overview, M = O.summaries || []; if (!M.length) return;
+  const m = M[SUM_MONTH] || M[0], rows = [Object.assign({ company: true }, m.company)].concat(m.clients);
+  $app.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { SUM_MONTH = +b.dataset.sm; teamView(S); });
+  $app.querySelectorAll('[data-mk]').forEach(b => b.onclick = async () => {
+    const i = +b.dataset.mk, r = rows[i], hrs = (($app.querySelector('[data-hrs="' + i + '"]') || {}).value || '').trim();
+    if (!r.company && !hrs && !confirmNoHours(i)) return;
+    loading('Making the ' + m.label + ' summary for ' + (r.company ? 'the company' : r.client) + '…');
+    try { const x = await call({ action: 'createSummary', month: m.month, client: r.company ? '' : r.client, hours: hrs }); STATUS = null; message('Summary made', x.message, x.link); }
+    catch (e) { showError(e.message); }
+  });
+  $app.querySelectorAll('[data-send]').forEach(b => b.onclick = async () => {
+    const r = rows[+b.dataset.send];
+    loading('Emailing the summary to ' + r.client + '…');
+    try { const x = await call({ action: 'sendSummary', id: r.id }); STATUS = null; message('Sent', x.message); }
+    catch (e) { showError(e.message); }
+  });
+}
+/* First tap with no hours: point at the box. Second tap: make it anyway. */
+const NO_HOURS_OK = {};
+function confirmNoHours(i) {
+  if (NO_HOURS_OK[i]) return true;
+  NO_HOURS_OK[i] = true;
+  const inp = $app.querySelector('[data-hrs="' + i + '"]');
+  if (inp) { inp.style.borderColor = 'var(--red)'; inp.placeholder = 'Enter hours'; inp.focus(); }
+  const btn = $app.querySelector('[data-mk="' + i + '"]'); if (btn) btn.textContent = 'Make without hours';
+  return false;
+}
+
+/* ===== Team overview: owners only (Georgia). Everyone's link feeds into this. ===== */
+function viewSwitch(S, on) {
+  if (!S.overview) return '';
+  return '<div class="seg"><button data-view="team" class="' + (on === 'team' ? 'on' : '') + '">Team overview</button><button data-view="me" class="' + (on === 'me' ? 'on' : '') + '">My H&amp;S</button></div>';
+}
+function bindSwitch() {
+  $app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { try { localStorage.setItem('apexhs_view', b.dataset.view); } catch (e) {} home(); });
+}
+function teamView(S) {
+  const O = S.overview;
+  header('Team overview', O.month);
+  const pdf = u => u ? ' <a class="link" href="' + esc(u) + '" target="_blank">PDF</a>' : '';
+  let h = viewSwitch(S, 'team');
+  if (O.waiting.length) h += '<div class="card reminders"><h2>Waiting on you (' + O.waiting.length + ')</h2>' + O.waiting.map((w, i) =>
+    '<div class="rem' + (w.kind === 'hazard' ? ' unfinished' : '') + '"><span class="who">' + esc(w.who) + '</span><b>' + (w.kind === 'hazard' ? 'Hazard: ' : 'Incident: ') + esc(w.title) + '</b>' +
+    '<div class="muted">' + esc(w.date) + (w.kind === 'hazard' ? '. Authorise the actions and record feedback.' : (w.authorised ? '. Authorised, not yet sent to the client.' : '. Authorise the actions and send to the client.')) +
+    (w.notifiable ? ' · <b style="display:inline;color:var(--red)">Possibly notifiable – check with WorkSafe</b>' : '') + pdf(w.pdf) + '</div>' +
+    '<button class="sbtn" style="margin-top:8px" data-auth="' + i + '">' + (w.kind === 'hazard' ? 'Review and authorise' : (w.authorised ? 'Send to client' : 'Review, authorise and send')) + '</button></div>').join('') + '</div>';
+  h += '<div class="card' + (O.needs.length ? ' reminders' : '') + '"><h2>Overdue across the team (' + O.needs.length + ')</h2>' + (O.needs.length ? capped(O.needs.map(n =>
+    '<div class="rem ' + (n.kind === 'unfinished' ? 'unfinished' : '') + '"><span class="who">' + esc(n.who) + '</span><b>' + (n.kind === 'overdue' ? '' : 'Unfinished: ') + esc(n.title) + '</b><div class="muted">' + esc(n.detail) + '</div></div>'), 3, 'needs')
+    : '<p class="muted">Nothing overdue or left unfinished.</p>') + '</div>';
+  const byWho = name => O.needs.filter(n => n.who === name);
+  const recentBy = name => O.recent.filter(r => r.who === name);
+  h += '<section class="sec"><h2>The team this month</h2><div class="list">' + (O.team.length ? O.team.map(t => {
+    const mine = byWho(t.name), rec = recentBy(t.name);
+    return '<details class="person"><summary><div class="nm"><b>' + esc(t.name) + '</b><span class="mini">' +
+      t.talks + '/' + O.talksTarget + ' talks · ' + t.talkSites + '/' + O.sitesTarget + ' sites' +
+      (t.overdue ? ' · <span class="bad">' + t.overdue + ' overdue</span>' : '') + (t.unfinished ? ' · <span class="warn">' + t.unfinished + ' unfinished</span>' : '') +
+      '</span></div><span class="pill ' + esc(t.rag) + '">' + esc(t.rag) + '</span></summary>' +
+      '<div class="stats five">' +
+      '<div class="stat"><b>' + t.inspections + '</b><span>Inspections</span></div><div class="stat"><b>' + t.hazards + '</b><span>Hazards</span></div>' +
+      '<div class="stat"><b>' + t.incidents + '</b><span>Incidents</span></div><div class="stat"><b>' + t.open + '</b><span>Open actions</span></div>' +
+      '<div class="stat"><b style="font-size:16px">' + esc(t.car) + '</b><span>Car check</span></div></div>' +
+      (mine.length ? mine.map(n => '<div class="rem ' + (n.kind === 'unfinished' ? 'unfinished' : '') + '"><b>' + (n.kind === 'overdue' ? '' : 'Unfinished: ') + esc(n.title) + '</b><div class="muted">' + esc(n.detail) + '</div></div>').join('') : '<p class="muted">Nothing overdue or unfinished.</p>') +
+      (rec.length ? '<p class="mini" style="margin:8px 0 4px"><b>Recent reports</b></p>' + rec.slice(0, 5).map(r => '<div class="mini">' + esc(r.date) + ' · ' + esc(r.type) + ' – ' + esc(r.title) + pdf(r.pdf) + '</div>').join('') : '') +
+      '<div style="height:10px"></div></details>';
+  }).join('') : '<p class="muted">No consultants yet. Add them on the Consultants tab.</p>') + '</div></section>';
+  h += summariesHtml(O);
+  if (O.soon.length) {
+    const soon = uniq(O.soon, x => x.who + '|' + x.title + '|' + x.due), people = uniq(soon.map(x => x.who), x => x);
+    h += '<section class="sec"><h2>Coming up in the next 45 days</h2><div class="list">' + people.map(p => { const mine = soon.filter(x => x.who === p);
+      return '<details class="person"><summary><div class="nm"><b>' + esc(p) + '</b><span class="mini">Next: ' + esc(mine[0].title) + ', ' + esc(mine[0].due) + '</span></div><span class="pill Amber">' + mine.length + '</span></summary>' +
+        mine.map(x => '<div class="item">' + esc(x.title) + '<div class="muted">Due ' + esc(x.due) + '</div></div>').join('') + '</details>'; }).join('') + '</div></section>';
+  }
+  if (O.register) h += '<section class="sec"><h2>Register of Injuries</h2><div class="list"><div class="item rec"><span>' + O.register.rows + ' entr' + (O.register.rows === 1 ? 'y' : 'ies') + ' for ' + O.register.injuries +
+    ' injur' + (O.register.injuries === 1 ? 'y' : 'ies') + ' in the incident reports</span><span class="pill ' + (O.register.matches ? 'Green">Matches' : 'Red">Check') + '</span></div>' +
+    (O.register.matches ? '' : '<p class="muted">' + O.register.mismatched + ' incident(s) don\'t match yet. The register is corrected automatically each morning.</p>') + '</div></section>';
+  h += '<section class="sec"><h2>Recent reports</h2><p class="sub2">Last 14 days</p><div class="list">' + (O.recent.length ? capped(O.recent.map(r =>
+    '<div class="item rec"><span><span class="who">' + esc(r.who) + '</span><br><b>' + esc(r.type) + '</b>: ' + esc(r.title) +
+    '<div class="muted">' + esc(r.date) + (r.status ? ', ' + esc(r.status) : '') + '</div></span>' + (r.pdf ? '<a class="sbtn" href="' + esc(r.pdf) + '" target="_blank">PDF</a>' : '') + '</div>'), 5, 'recent')
+    : '<p class="muted">No reports in the last 14 days.</p>') + '</div></section>';
+  if (S.dashboard) h += '<p style="text-align:center"><a class="link" href="' + esc(S.dashboard) + '" target="_blank">Open the full registers (Google Sheet)</a></p>';
+  $app.innerHTML = h;
+  bindSwitch();
+  $app.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => authorise(O.waiting[+b.dataset.auth]));
+  bindSummaries(S);
+  bindMore(() => teamView(S));
+}
+
+/* ===== home ===== */
+async function home(refresh) {
+  header('Kia ora' + (STATUS ? ' ' + STATUS.first : ''), STATUS ? STATUS.company + ' Health & Safety' : '');
+  if (!STATUS || refresh) { loading('Loading your H&S…'); try { STATUS = await call({ action: 'status' }); } catch (e) { return showError(e.message, () => home(true)); } }
+  const S = STATUS; header('Kia ora ' + S.first, S.company + ' Health & Safety');
+  if (S.overview) {
+    let view = 'team'; try { view = localStorage.getItem('apexhs_view') || 'team'; } catch (e) {}
+    if (view === 'team') return teamView(S);
+  }
+  // "Add missing details" tasks live under "Finish these reports", so they are not repeated here
+  const upcoming = uniq(S.actions.filter(a => !a.late && a.type !== 'Missing info'), a => a.title + '|' + a.due);
+  const comingUp = S.comingUp || [];
+  const cuRows = comingUp.map((x, i) => '<div class="item rec"><span>' + esc(x.title) +
+      '<div class="' + (x.days <= 7 ? 'late' : 'muted') + '">' + (x.days === 0 ? 'Due today' : 'Due in ' + x.days + ' day' + (x.days === 1 ? '' : 's')) + ', ' + esc(x.due) + '</div>' + countdownBar(x.days) + '</span>' +
+      '<button class="sbtn" data-cu="' + i + '">Start</button></div>').concat(
+    upcoming.map((a, i) => '<div class="item rec"><span>' + esc(a.title) +
+      '<div class="muted">Due ' + esc(a.due) + (a.client ? ', ' + esc(a.client) : '') + '</div></span>' +
+      (a.id ? '<button class="sbtn" data-done="' + i + '">Mark done</button>' : '') + '</div>'));
+  let h = viewSwitch(S, 'me') + remindersHtml(S) + todoHtml(S) + tilesHtml(S) +
+    '<section class="sec"><h2>Coming up</h2><div class="list">' +
+    (cuRows.length ? capped(cuRows, 3, 'cu') : '<p class="muted">Nothing due in the next 45 days.</p>') + '</div></section>';
+  const remRefs = (S.reminders || []).filter(r => r.fix).map(r => r.fix.ref);
+  const recent = S.needsInfo.filter(n => remRefs.indexOf(n.ref) < 0);
+  if (recent.length) h += '<section class="sec"><h2>Finish these reports</h2><div class="list">' + capped(recent.map((n, i) =>
+    '<div class="item"><b>' + esc(n.title) + '</b><div class="muted">Missing: ' + esc(n.missing.join(', ')) + '</div><button class="sbtn" style="margin-top:8px" data-fix="' + i + '">Add details</button></div>'), 3, 'fin') + '</div></section>';
+  h += '<p class="muted" style="text-align:center">Tip: add this page to your home screen.</p>';
+  $app.innerHTML = h;
+  bindSwitch();
+  $app.querySelectorAll('[data-done]').forEach(b => b.onclick = () => closeAction(upcoming[+b.dataset.done]));
+  $app.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => { const x = comingUp[+b.dataset.cu]; const st = S.types.find(t => t.label === x.start); if (st) report(st, x.site, x.text); });
+  $app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => report(S.types[+b.dataset.i]));
+  bindMore(() => home());
+  $app.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => {
+    const r = S.reminders[+b.dataset.rem];
+    if (r.actionId) return closeAction({ id: r.actionId, type: r.actionType, title: r.title });
+    if (r.fix) return addDetails(r.fix);
+    if (r.start) { const st = S.types.find(x => x.label === r.start); if (st) report(st, r.site, r.text); return; }
+    const t = S.types.find(x => x.label === r.draft.type); if (!t) return;
+    askMissing(t, { action: 'report', type: t.label, site: r.draft.site, worker: r.draft.worker, text: r.draft.text, extra: [] }, { missing: r.draft.missing, draftId: r.draft.id });
+  });
+  $app.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => { const n = recent[+b.dataset.fix]; addDetails({ ref: n.ref, title: n.title, missing: n.missing }); });
+}
+
+/* ===== "What's in this report?" – from the original Apex forms ===== */
+function guideHtml(t) {
+  const g = t.guide; if (!g) return '';
+  const li = a => a.map(x => '<li>' + esc(x) + '</li>').join('');
+  let h = '<details class="guide"><summary>What\'s in this report?</summary><div class="guide-body">' +
+    (g.rules && g.rules.length ? '<h3>Apex rules</h3><ul>' + li(g.rules) + '</ul>' : '') +
+    '<h3>You must say</h3><ul class="must">' + li(g.must) + '</ul>';
+  if (g.also.length) h += '<h3>Good to add if you know it</h3><ul>' + li(g.also) + '</ul>';
+  if (g.checklist.length) h += '<h3>Checklist – tap a section</h3>' + g.checklist.map(c =>
+    '<details><summary>' + esc(c.section) + ' <span class="muted">(' + c.items.length + ')</span></summary><ul>' + li(c.items) + '</ul></details>').join('') +
+    '<p class="muted">You don\'t have to read every item out – say what\'s wrong, then "everything else is fine" if it is.</p>';
+  return h + '</div></details>';
+}
+
+/* ===== new report ===== */
+function report(t, presetSite, presetText) {
+  const S = STATUS;
+  header(t.label, 'Tap the microphone and talk', () => { stopMic(); home(); });
+  const tone = (TILE[t.label] || [''])[0];
+  let h = (tone === 't-red' ? '<div class="sos" style="margin-bottom:12px"><span>If someone is seriously hurt, call 111 first. Report it here once they are safe.</span><a href="tel:111">Call 111</a></div>' : '') +
+    '<div class="card stack"><div class="help">' + esc(t.help.replace(/^Tap the microphone on your keyboard and talk\.\s*/, '')) + '</div>' + guideHtml(t) +
+    '<div class="mic-wrap"><button class="mic" id="mic" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel">Tap to talk</div></div>' +
+    '<div><label class="f" for="text">What you said (you can fix words here)</label><textarea id="text" placeholder="Your words appear here as you talk…"></textarea></div>';
+  if (t.needsSite) h += '<div><label class="f" for="site">Client and site, if you didn\'t say it</label><select id="site"><option value="">Choose a site</option>' +
+    S.sites.map(s => '<option>' + esc(s) + '</option>').join('') + '</select></div>';
+  if (t.needsWorker) h += '<div><label class="f" for="worker">Worker involved, if you didn\'t say it</label><select id="worker"><option value="">Choose a worker</option>' +
+    S.workers.map(w => '<option>' + esc(w) + '</option>').join('') + '</select></div>';
+  h += '<button class="btn" id="send">Send report</button></div>';
+  $app.innerHTML = h;
+  if (presetSite && document.getElementById('site')) document.getElementById('site').value = presetSite;
+  const ta = document.getElementById('text');
+  if (presetText) ta.value = presetText;
+  const stopMic = attachMic(document.getElementById('mic'), document.getElementById('miclabel'), ta);
+  document.getElementById('send').onclick = async () => {
+    stopMic();
+    const text = ta.value.trim();
+    if (!text) { ta.focus(); ta.placeholder = 'Tap the microphone and say what happened first'; return; }
+    const site = (document.getElementById('site') || {}).value || '', worker = (document.getElementById('worker') || {}).value || '';
+    send(t, { action: 'report', type: t.label, site: site, worker: worker, text: text, extra: [] });
+  };
+}
+
+/* Sends the report. If required details are missing, nothing is saved yet: the consultant is asked for them first. */
+async function send(t, req) {
+  header(t.label, 'Sending…');
+  loading(req.extra.length ? 'Checking your report again…' : 'Claude is filling in the form… about 20–40 seconds');
+  try {
+    const r = await call(req);
+    if (r.pending) return askMissing(t, req, r);
+    STATUS = null; result(r, req);
+  } catch (e) { header(t.label, '', () => home(true)); showError(e.message); }
+}
+
+/* A hazard where someone was hurt also needs an incident report (incident reporting rule). */
+function injuryHtml(r) {
+  if (!r || !r.needsIncident) return '';
+  return '<div class="card reminders"><div class="rem"><b>Someone was hurt – an incident report is also required</b>' +
+    '<div class="muted">Whenever a worker is injured, an incident report must be completed. It goes on the worker\'s file and the client\'s records and is sent to the client.</div>' +
+    '<button class="btn secondary" id="startInc">Start the incident report</button></div></div>';
+}
+function bindInjury(r, req) {
+  const b = document.getElementById('startInc'); if (!b) return;
+  b.onclick = () => {
+    const t = (STATUS && STATUS.types || []).find(x => /incident/i.test(x.label));
+    if (!t) return home(true);
+    report(t, req && req.site, req ? req.text + (req.extra && req.extra.length ? '\n' + req.extra.join('\n') : '') : '');
+  };
+}
+
+function askMissing(t, req, r) {
+  header('Before we save', t.label, () => { stopMic(); home(); });
+  $app.innerHTML = injuryHtml(r) + '<div class="card stack"><h2>Please add these details</h2>' +
+    '<p class="muted">Nothing is saved yet. Say the missing details and we\'ll finish the report.</p>' +
+    r.missing.map(q => '<div class="q">' + esc(q) + '</div>').join('') +
+    '<div class="mic-wrap"><button class="mic" id="mic3" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel3">Tap to talk</div></div>' +
+    '<textarea id="text3" placeholder="Say the missing details…"></textarea>' +
+    '<button class="btn" id="send3">Add and finish</button>' +
+    '<button class="btn secondary" id="anyway">I don\'t know – save without it</button></div>';
+  const ta = document.getElementById('text3');
+  bindInjury(r, req);
+  const stopMic = attachMic(document.getElementById('mic3'), document.getElementById('miclabel3'), ta);
+  document.getElementById('send3').onclick = () => {
+    stopMic();
+    const more = ta.value.trim(); if (!more) { ta.focus(); return; }
+    send(t, Object.assign({}, req, { extra: req.extra.concat([more]), draftId: r.draftId }));
+  };
+  document.getElementById('anyway').onclick = () => { stopMic(); send(t, Object.assign({}, req, { saveAnyway: true, draftId: r.draftId })); };
+}
+
+/* ===== result + follow-up questions ===== */
+function result(r, req) {
+  header('Saved', r.type || '', () => home(true));
+  let h = injuryHtml(r) + '<div class="card done stack"><div class="tick">✓</div><div><b>' + esc(r.title) + '</b></div>' +
+    '<div class="muted">Saved, filed and the PDF is in Drive. <a class="link" href="' + esc(r.link) + '" target="_blank">View PDF</a></div></div>';
+  if (r.missing && r.missing.length && r.ref) { $app.innerHTML = h; bindInjury(r, req); return addDetails(r, true); }
+  if (r.missing && r.missing.length) h += '<div class="card"><h2>Still missing</h2>' + r.missing.map(q => '<div class="q">' + esc(q) + '</div>').join('') + '<p class="muted">Send a new request with these details.</p></div>';
+  h += '<button class="btn" id="home">Done</button>';
+  $app.innerHTML = h;
+  bindInjury(r, req);
+  document.getElementById('home').onclick = () => home(true);
+}
+
+function addDetails(r, append) {
+  header(append ? 'Almost done' : 'Add details', r.title, () => { stopMic(); home(true); });
+  const box = document.createElement('div');
+  box.innerHTML = '<div class="card stack"><h2>A few things are missing</h2>' + r.missing.map(q => '<div class="q">' + esc(q) + '</div>').join('') +
+    '<div class="mic-wrap"><button class="mic" id="mic2" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel2">Tap to talk</div></div>' +
+    '<textarea id="text2" placeholder="Say the missing details…"></textarea><button class="btn" id="send2">Add to report</button>' +
+    '<button class="btn secondary" id="later">Do it later</button></div>';
+  if (append) $app.appendChild(box); else { $app.innerHTML = ''; $app.appendChild(box); }
+  const ta = document.getElementById('text2');
+  const stopMic = attachMic(document.getElementById('mic2'), document.getElementById('miclabel2'), ta);
+  document.getElementById('later').onclick = () => { stopMic(); home(true); };
+  document.getElementById('send2').onclick = async () => {
+    stopMic();
+    const text = ta.value.trim(); if (!text) { ta.focus(); return; }
+    loading('Adding the details…');
+    try { const u = await call({ action: 'fix', ref: r.ref, text: text }); u.type = r.type; STATUS = null; result(u); }
+    catch (e) { showError(e.message, () => home(true)); }
+  };
+}
+
+/* ===== start ===== */
+if (!KEY) { header('Apex H&S', ''); showError('Open this app from your personal link (ask the office for it). After that it remembers you on this phone.'); }
+else home();
+if ('serviceWorker' in navigator) { /* not needed – kept simple so updates show straight away */ }
+</script>
+</body>
+</html>
