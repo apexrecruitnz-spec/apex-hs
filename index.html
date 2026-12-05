@@ -51,6 +51,13 @@
   .stats.five { grid-template-columns:repeat(3,1fr); margin-bottom:10px; }
   .who { display:inline-block; font-size:12px; font-weight:700; background:var(--bg); color:var(--navy); border-radius:20px; padding:2px 8px; margin-bottom:4px; }
   .rec { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .todo { padding:10px 0; border-top:1px solid var(--line); } .todo:first-of-type { border-top:0; }
+  .bar { height:10px; background:var(--bg); border-radius:99px; overflow:hidden; margin-top:6px; } .bar.thin { height:5px; margin-top:6px; }
+  .bar i { display:block; height:100%; border-radius:99px; }
+  .donebadge { color:var(--green); }
+  .sumrow { border-top:1px solid var(--line); padding:10px 0; } .sumrow:first-of-type { border-top:0; }
+  .sumrow input { width:120px; padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  .sumbtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .sumbtns .btn { width:auto; padding:9px 14px; font-size:14px; margin:0; }
   .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 1px 2px rgba(16,24,40,.06); }
   .card h2 { font-size:15px; margin:0 0 12px; color:var(--navy); font-weight:700; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -142,14 +149,126 @@ function attachMic(btn, labelEl, textarea) {
 const LOGO = 'data:image/png;base64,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';
 const MIC_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>';
 
+/* ===== To do this month: monthly requirements with a progress bar ===== */
+function todoHtml(S) {
+  const T = S.todo || []; if (!T.length) return '';
+  return '<div class="card"><h2>To do this month <span class="pill ' + esc(S.month.rag) + '" style="float:right">' + esc(S.month.rag) + '</span></h2>' + T.map(t => {
+    const pct = Math.min(100, Math.round(100 * t.done / Math.max(1, t.target)));
+    return '<div class="todo"><div class="rec"><span>' + esc(t.title) + '</span><b>' + (t.complete ? '<span class="donebadge">✓ Completed</span>' : t.done + ' of ' + t.target) + '</b></div>' +
+      '<div class="bar"><i style="width:' + pct + '%;background:' + (t.complete ? 'var(--green)' : 'var(--accent)') + '"></i></div></div>';
+  }).join('') + '</div>';
+}
+/* Countdown bar for Coming up: empty at 45 days out, full on the due date. */
+function countdownBar(days) {
+  const pct = Math.max(4, Math.min(100, Math.round(100 * (45 - days) / 45)));
+  return '<div class="bar thin"><i style="width:' + pct + '%;background:' + (days <= 7 ? 'var(--red)' : days <= 14 ? 'var(--accent)' : 'var(--navy)') + '"></i></div>';
+}
+
 /* ===== reminders: overdue, or started and left unfinished for 5+ days ===== */
 function remindersHtml(S) {
   const R = S.reminders || []; if (!R.length) return '';
-  return '<div class="card reminders"><h2>Reminders (' + R.length + ')</h2>' + R.map((r, i) =>
-    '<div class="rem ' + (r.kind === 'unfinished' ? 'unfinished' : '') + '"><b>' + (r.kind === 'overdue' ? 'Overdue: ' : 'Unfinished: ') + esc(r.title) + '</b>' +
+  return '<div class="card reminders"><h2>Overdue (' + R.length + ')</h2>' + R.map((r, i) =>
+    '<div class="rem ' + (r.kind === 'unfinished' ? 'unfinished' : '') + '"><b>' + (r.kind === 'overdue' ? (/^Expired:/.test(r.title) ? '' : 'Overdue: ') : 'Unfinished: ') + esc(r.title) + '</b>' +
     '<div class="muted">' + esc(r.detail) + '</div>' +
-    (r.fix ? '<button class="btn secondary" data-rem="' + i + '">Add details</button>' : r.draft ? '<button class="btn secondary" data-rem="' + i + '">Finish report</button>' : r.start ? '<button class="btn secondary" data-rem="' + i + '">Start ' + esc(r.start.toLowerCase()) + ' now</button>' : '') +
+    (r.actionId ? '<button class="btn secondary" data-rem="' + i + '">Mark done</button>' : r.fix ? '<button class="btn secondary" data-rem="' + i + '">Add details</button>' : r.draft ? '<button class="btn secondary" data-rem="' + i + '">Finish report</button>' : r.start ? '<button class="btn secondary" data-rem="' + i + '">Start ' + esc(r.start.toLowerCase()) + ' now</button>' : '') +
     '</div>').join('') + '</div>';
+}
+
+/* ===== Mark an action done, saying what was done (investigations: what was found) ===== */
+function closeAction(a) {
+  const inv = /investigation/i.test(a.type || '');
+  header('Mark done', '', () => { stopMic(); home(); });
+  $app.innerHTML = '<div class="card stack"><h2>' + esc(a.title) + '</h2>' +
+    '<p class="muted">' + (inv ? 'What did the investigation find, and what has been done so it doesn\'t happen again?' : 'What was done?') + ' This is saved with the action.</p>' +
+    '<div class="mic-wrap"><button class="mic" id="mic4" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel4">Tap to talk</div></div>' +
+    '<textarea id="text4" placeholder="' + (inv ? 'What the investigation found and what was done…' : 'What was done…') + '"></textarea>' +
+    '<button class="btn" id="send4">Mark done</button></div>';
+  const ta = document.getElementById('text4');
+  const stopMic = attachMic(document.getElementById('mic4'), document.getElementById('miclabel4'), ta);
+  document.getElementById('send4').onclick = async () => {
+    stopMic(); const outcome = ta.value.trim(); if (!outcome) { ta.focus(); return; }
+    loading('Saving…');
+    try { const r = await call({ action: 'closeAction', id: a.id, outcome: outcome }); STATUS = null; message('Done', r.message); }
+    catch (e) { showError(e.message); }
+  };
+}
+function message(title, text, link) {
+  header(title, '', () => home(true));
+  $app.innerHTML = '<div class="card done stack"><div class="tick">✓</div><div>' + esc(text) + '</div>' +
+    (link ? '<div><a class="link" href="' + esc(link) + '" target="_blank">Open the PDF</a></div>' : '') + '</div><button class="btn" id="home">Back to home</button>';
+  document.getElementById('home').onclick = () => home(true);
+}
+
+/* ===== Owner: authorise corrective actions (hazards: and record who was given feedback; incidents: then send to the client) ===== */
+function authorise(w) {
+  const haz = w.kind === 'hazard';
+  header(haz ? 'Authorise hazard actions' : 'Authorise incident', w.title, () => { stopMic(); home(); });
+  let h = '<div class="card stack"><h2>' + esc(w.title) + '</h2><div class="muted">Reported by ' + esc(w.who) + ' · ' + esc(w.date) +
+    (w.pdf ? ' · <a class="link" href="' + esc(w.pdf) + '" target="_blank">Read the PDF first</a>' : '') + '</div>' +
+    (w.notifiable ? '<div class="rem"><b>Possibly notifiable to WorkSafe – check before sending.</b></div>' : '') +
+    '<h2 style="margin-top:6px">Corrective actions</h2>' + (w.actions.length ? '<ul>' + w.actions.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : '<p class="muted">None recorded.</p>');
+  if (haz) h += '<label class="f" for="fb">Feedback given to (names, including the person who reported it)</label>' +
+    '<div class="mic-wrap"><button class="mic" id="mic5" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel5">Tap to talk</div></div>' +
+    '<textarea id="fb">' + esc(w.reporter || '') + '</textarea>';
+  else h += '<p>' + (w.authorised ? 'Already authorised. ' : '') + (w.sendTo ? 'It will then be emailed to <b>' + esc(w.sendTo) + '</b> and marked as sent.' :
+    '<b>No client contact email is on file for this site</b>, so it can be authorised but not sent yet. Add the contact on the ClientSites tab, then come back to send it.') + '</p>';
+  h += '<button class="btn" id="go">' + (haz ? 'Authorise' : (w.authorised ? 'Send to client' : (w.sendTo ? 'Authorise and send to client' : 'Authorise'))) + '</button></div>';
+  $app.innerHTML = h;
+  const ta = document.getElementById('fb');
+  const stopMic = haz ? attachMic(document.getElementById('mic5'), document.getElementById('miclabel5'), ta) : () => {};
+  document.getElementById('go').onclick = async () => {
+    stopMic();
+    if (haz && !ta.value.trim()) { ta.focus(); return; }
+    loading(haz ? 'Authorising…' : 'Authorising and sending…');
+    try { const r = await call({ action: 'authorise', sheet: w.sheet, id: w.id, feedbackTo: haz ? ta.value.trim() : '' }); STATUS = null; message('Authorised', r.message); }
+    catch (e) { showError(e.message); }
+  };
+}
+
+/* ===== Owner: monthly summaries (Monthly H&S summary + Site Safe SSSP Forms 5, 6, 8, 2, 4) ===== */
+let SUM_MONTH = 0;
+function summariesHtml(O) {
+  const M = O.summaries || []; if (!M.length) return '';
+  const m = M[SUM_MONTH] || M[0];
+  const rows = [Object.assign({ company: true }, m.company)].concat(m.clients);
+  return '<div class="card"><h2>Monthly summaries</h2>' +
+    '<div class="seg" style="box-shadow:none;background:var(--bg)">' + M.map((x, i) => '<button data-sm="' + i + '" class="' + (x === m ? 'on' : '') + '">' + esc(x.label) + '</button>').join('') + '</div>' +
+    '<p class="muted">Each PDF has the Monthly H&amp;S summary, site inspections (SSSP Form 5), toolbox talks (Form 6), incident and injury register (Form 8), hazard register review (Form 2) and training register (Form 4). Enter the hours worked from your timesheets, make it, check the PDF, then send.</p>' +
+    rows.map((r, i) => '<div class="sumrow"><div class="rec"><b>' + (r.company ? 'Company-wide (for you)' : esc(r.client)) + '</b>' +
+      '<span class="pill ' + (r.sent ? 'Green">Sent ' + esc(r.sent) : r.id ? 'Amber">Made – not sent' : 'Red">Not made') + '</span></div>' +
+      '<div class="sumbtns"><input inputmode="decimal" data-hrs="' + i + '" placeholder="' + (r.company ? 'Hours' : 'Hours worked') + '" value="' + esc(r.hours || '') + '">' +
+      '<button class="btn" data-mk="' + i + '">' + (r.id ? 'Make again' : 'Make summary') + '</button>' +
+      (r.link ? '<a class="btn secondary" style="text-decoration:none;text-align:center" href="' + esc(r.link) + '" target="_blank">PDF</a>' : '') +
+      (r.id && !r.company ? '<button class="btn secondary" data-send="' + i + '">' + (r.sent ? 'Send again' : 'Send to client') + '</button>' : '') + '</div></div>').join('') +
+    (m.clients.length ? '' : '<p class="muted">No clients with active sites or reports this month.</p>') + '</div>';
+}
+function bindSummaries(S) {
+  const O = S.overview, M = O.summaries || []; if (!M.length) return;
+  const m = M[SUM_MONTH] || M[0], rows = [Object.assign({ company: true }, m.company)].concat(m.clients);
+  $app.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { SUM_MONTH = +b.dataset.sm; teamView(S); });
+  $app.querySelectorAll('[data-mk]').forEach(b => b.onclick = async () => {
+    const i = +b.dataset.mk, r = rows[i], hrs = (($app.querySelector('[data-hrs="' + i + '"]') || {}).value || '').trim();
+    if (!r.company && !hrs && !confirmNoHours(i)) return;
+    loading('Making the ' + m.label + ' summary for ' + (r.company ? 'the company' : r.client) + '…');
+    try { const x = await call({ action: 'createSummary', month: m.month, client: r.company ? '' : r.client, hours: hrs }); STATUS = null; message('Summary made', x.message, x.link); }
+    catch (e) { showError(e.message); }
+  });
+  $app.querySelectorAll('[data-send]').forEach(b => b.onclick = async () => {
+    const r = rows[+b.dataset.send];
+    loading('Emailing the summary to ' + r.client + '…');
+    try { const x = await call({ action: 'sendSummary', id: r.id }); STATUS = null; message('Sent', x.message); }
+    catch (e) { showError(e.message); }
+  });
+}
+/* First tap with no hours: point at the box. Second tap: make it anyway. */
+const NO_HOURS_OK = {};
+function confirmNoHours(i) {
+  if (NO_HOURS_OK[i]) return true;
+  NO_HOURS_OK[i] = true;
+  const inp = $app.querySelector('[data-hrs="' + i + '"]');
+  if (inp) { inp.style.borderColor = 'var(--red)'; inp.placeholder = 'Enter hours'; inp.focus(); }
+  const btn = $app.querySelector('[data-mk="' + i + '"]'); if (btn) btn.textContent = 'Make without hours';
+  return false;
 }
 
 /* ===== Team overview: owners only (Georgia). Everyone's link feeds into this. ===== */
@@ -165,10 +284,11 @@ function teamView(S) {
   header('Team overview', O.month);
   const pdf = u => u ? ' <a class="link" href="' + esc(u) + '" target="_blank">PDF</a>' : '';
   let h = '<div class="brand"><img src="' + LOGO + '" alt="Apex Recruitment – Civil & Construction Industries"></div>' + viewSwitch(S, 'team');
-  if (O.waiting.length) h += '<div class="card reminders"><h2>Waiting on you (' + O.waiting.length + ')</h2>' + O.waiting.map(w =>
-    '<div class="rem"><span class="who">' + esc(w.who) + '</span><b>' + esc(w.title) + '</b><div class="muted">Incident ' + esc(w.date) +
+  if (O.waiting.length) h += '<div class="card reminders"><h2>Waiting on you (' + O.waiting.length + ')</h2>' + O.waiting.map((w, i) =>
+    '<div class="rem' + (w.kind === 'hazard' ? ' unfinished' : '') + '"><span class="who">' + esc(w.who) + '</span><b>' + (w.kind === 'hazard' ? 'Hazard: ' : 'Incident: ') + esc(w.title) + '</b>' +
+    '<div class="muted">' + esc(w.date) + (w.kind === 'hazard' ? ' · Authorise the corrective actions and record feedback' : (w.authorised ? ' · Authorised – not sent to the client yet' : ' · Authorise the corrective actions and send to the client')) +
     (w.notifiable ? ' · <b style="display:inline;color:var(--red)">Possibly notifiable – check with WorkSafe</b>' : '') + pdf(w.pdf) + '</div>' +
-    (w.link ? '<a class="btn secondary" style="display:block;text-align:center;text-decoration:none;margin-top:8px;padding:10px;font-size:15px" href="' + esc(w.link) + '" target="_blank">Review and send to client</a>' : '') + '</div>').join('') + '</div>';
+    '<button class="btn secondary" data-auth="' + i + '">' + (w.kind === 'hazard' ? 'Review and authorise' : (w.authorised ? 'Send to client' : 'Review, authorise and send')) + '</button></div>').join('') + '</div>';
   const byWho = name => O.needs.filter(n => n.who === name);
   const recentBy = name => O.recent.filter(r => r.who === name);
   h += '<div class="card"><h2>Team – ' + esc(O.month) + '</h2>' + (O.team.length ? O.team.map(t => {
@@ -185,6 +305,10 @@ function teamView(S) {
       (rec.length ? '<p class="mini" style="margin:8px 0 4px"><b>Recent reports</b></p>' + rec.slice(0, 5).map(r => '<div class="mini">' + esc(r.date) + ' · ' + esc(r.type) + ' – ' + esc(r.title) + pdf(r.pdf) + '</div>').join('') : '') +
       '<div style="height:10px"></div></details>';
   }).join('') : '<p class="muted">No consultants yet – add them on the Consultants tab.</p>') + '</div>';
+  h += summariesHtml(O);
+  if (O.register) h += '<div class="card"><h2>Register of Injuries</h2><div class="rec"><span>' + O.register.rows + ' entr' + (O.register.rows === 1 ? 'y' : 'ies') + ' for ' + O.register.injuries +
+    ' injur' + (O.register.injuries === 1 ? 'y' : 'ies') + ' in the incident reports</span><span class="pill ' + (O.register.matches ? 'Green">Matches' : 'Red">Check') + '</span></div>' +
+    (O.register.matches ? '' : '<p class="muted">' + O.register.mismatched + ' incident(s) don\'t match yet. The register is corrected automatically each morning.</p>') + '</div>';
   h += '<div class="card"><h2>Needs doing across the team (' + O.needs.length + ')</h2>' + (O.needs.length ? O.needs.map(n =>
     '<div class="rem ' + (n.kind === 'unfinished' ? 'unfinished' : '') + '"><span class="who">' + esc(n.who) + '</span><b>' + (n.kind === 'overdue' ? 'Overdue: ' : 'Unfinished: ') + esc(n.title) + '</b><div class="muted">' + esc(n.detail) + '</div></div>').join('')
     : '<p class="muted">Nothing overdue or left unfinished. Nice.</p>') + '</div>';
@@ -197,6 +321,8 @@ function teamView(S) {
   if (S.dashboard) h += '<p style="text-align:center"><a class="link" href="' + esc(S.dashboard) + '" target="_blank">Open the full registers (Google Sheet)</a></p>';
   $app.innerHTML = h;
   bindSwitch();
+  $app.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => authorise(O.waiting[+b.dataset.auth]));
+  bindSummaries(S);
 }
 
 /* ===== home ===== */
@@ -208,35 +334,35 @@ async function home(refresh) {
     let view = 'team'; try { view = localStorage.getItem('apexhs_view') || 'team'; } catch (e) {}
     if (view === 'team') return teamView(S);
   }
+  const upcoming = S.actions.filter(a => !a.late);
+  const comingUp = S.comingUp || [];
   let h = '<div class="brand"><img src="' + LOGO + '" alt="Apex Recruitment – Civil & Construction Industries"></div>' + viewSwitch(S, 'me') +
-    remindersHtml(S) +
+    remindersHtml(S) + todoHtml(S) +
+    '<div class="card"><h2>Coming up</h2>' +
+    (comingUp.length || upcoming.length ? comingUp.map((x, i) => '<div class="item rec"><span>' + esc(x.title) +
+      '<div class="' + (x.days <= 7 ? 'late' : 'muted') + '">' + (x.days === 0 ? 'Due today' : 'Due in ' + x.days + ' day' + (x.days === 1 ? '' : 's')) + ' · ' + esc(x.due) + '</div>' + countdownBar(x.days) + '</span>' +
+      '<button class="link" style="background:none;border:0;font:inherit;cursor:pointer;white-space:nowrap" data-cu="' + i + '">Start</button></div>').join('') +
+      upcoming.map((a, i) => '<div class="item rec"><span>' + esc(a.title) +
+      '<div class="muted">Due ' + esc(a.due) + (a.client ? ' · ' + esc(a.client) : '') + '</div></span>' +
+      (a.id ? '<button class="link" style="background:none;border:0;font:inherit;cursor:pointer;white-space:nowrap" data-done="' + i + '">Mark done</button>' : '') + '</div>').join('')
+    : '<p class="muted">Nothing due in the next 45 days.</p>') + '</div>' +
     '<div class="card"><h2>Report something – tap, then talk</h2><div class="grid">' +
     S.types.map((t, i) => '<button class="tile" data-i="' + i + '">' + esc(t.label) + '<small>Tap and talk</small></button>').join('') + '</div></div>';
   const remRefs = (S.reminders || []).filter(r => r.fix).map(r => r.fix.ref);
   const recent = S.needsInfo.filter(n => remRefs.indexOf(n.ref) < 0);
   if (recent.length) h += '<div class="card"><h2>Finish these reports</h2>' + recent.map((n, i) =>
     '<div class="item"><b>' + esc(n.title) + '</b><div class="muted">Missing: ' + esc(n.missing.join(', ')) + '</div><button class="btn secondary" style="margin-top:8px;padding:10px" data-fix="' + i + '">Add details</button></div>').join('') + '</div>';
-  const m = S.month;
-  h += '<div class="card"><h2>This month <span class="pill ' + esc(m.rag) + '" style="float:right">' + esc(m.rag) + '</span></h2><div class="stats">' +
-    '<div class="stat"><b>' + m.talks + '/' + m.talksTarget + '</b><span>Toolbox talks</span></div>' +
-    '<div class="stat"><b>' + m.talkSites + '/' + m.sitesTarget + '</b><span>Different sites</span></div>' +
-    '<div class="stat"><b>' + (S.car ? (S.car.days < 0 ? '!' : S.car.days) : '–') + '</b><span>' + (S.car ? (S.car.days < 0 ? 'Car check overdue' : 'Days to car check') : 'No car') + '</span></div></div></div>';
-  const upcoming = S.reminders ? S.actions.filter(a => !a.late) : S.actions;
-  h += '<div class="card"><h2>' + (S.reminders ? 'Coming up' : 'My actions') + '</h2>' + (upcoming.length ? upcoming.map(a => '<div class="item">' + esc(a.title) +
-    '<div class="' + (a.late ? 'late' : 'muted') + '">' + (a.late ? 'Overdue – was due ' : 'Due ') + esc(a.due) + (a.client ? ' · ' + esc(a.client) : '') + '</div></div>').join('') : '<p class="muted">Nothing open. Nice work.</p>') + '</div>';
-  const sitesSoon = S.reminders ? S.sitesDue.filter(x => !x.late) : S.sitesDue;
-  if (sitesSoon.length) h += '<div class="card"><h2>Site inspections due soon</h2>' + sitesSoon.map(x => '<div class="item">' + esc(x.site) + '<div class="' + (x.late ? 'late' : 'muted') + '">Due ' + esc(x.due) + '</div></div>').join('') + '</div>';
-  if (S.isOwner && S.team.length) h += '<div class="card"><h2>Team this month</h2>' + S.team.map(t => '<div class="item" style="display:flex;justify-content:space-between;align-items:center"><span>' + esc(t.name) +
-    '<br><span class="muted">' + t.talks + ' talks · ' + t.sites + ' sites · ' + t.overdue + ' overdue</span></span><span class="pill ' + esc(t.rag) + '">' + esc(t.rag) + '</span></div>').join('') +
-    (S.dashboard ? '<p><a class="link" href="' + esc(S.dashboard) + '" target="_blank">Open full dashboard</a></p>' : '') + '</div>';
   h += '<p class="muted" style="text-align:center">Tip: add this page to your home screen.</p>';
   $app.innerHTML = h;
   bindSwitch();
+  $app.querySelectorAll('[data-done]').forEach(b => b.onclick = () => closeAction(upcoming[+b.dataset.done]));
+  $app.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => { const x = comingUp[+b.dataset.cu]; const st = S.types.find(t => t.label === x.start); if (st) report(st, x.site, x.text); });
   $app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => report(S.types[+b.dataset.i]));
   $app.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => {
     const r = S.reminders[+b.dataset.rem];
+    if (r.actionId) return closeAction({ id: r.actionId, type: r.actionType, title: r.title });
     if (r.fix) return addDetails(r.fix);
-    if (r.start) { const st = S.types.find(x => x.label === r.start); if (st) report(st, r.site); return; }
+    if (r.start) { const st = S.types.find(x => x.label === r.start); if (st) report(st, r.site, r.text); return; }
     const t = S.types.find(x => x.label === r.draft.type); if (!t) return;
     askMissing(t, { action: 'report', type: t.label, site: r.draft.site, worker: r.draft.worker, text: r.draft.text, extra: [] }, { missing: r.draft.missing, draftId: r.draft.id });
   });
@@ -248,6 +374,7 @@ function guideHtml(t) {
   const g = t.guide; if (!g) return '';
   const li = a => a.map(x => '<li>' + esc(x) + '</li>').join('');
   let h = '<details class="guide"><summary>What\'s in this report?</summary><div class="guide-body">' +
+    (g.rules && g.rules.length ? '<h3>Apex rules</h3><ul>' + li(g.rules) + '</ul>' : '') +
     '<h3>You must say</h3><ul class="must">' + li(g.must) + '</ul>';
   if (g.also.length) h += '<h3>Good to add if you know it</h3><ul>' + li(g.also) + '</ul>';
   if (g.checklist.length) h += '<h3>Checklist – tap a section</h3>' + g.checklist.map(c =>
@@ -257,7 +384,7 @@ function guideHtml(t) {
 }
 
 /* ===== new report ===== */
-function report(t, presetSite) {
+function report(t, presetSite, presetText) {
   const S = STATUS;
   header(t.label, 'Tap the microphone and talk', () => { stopMic(); home(); });
   let h = '<div class="card stack">';
@@ -273,6 +400,7 @@ function report(t, presetSite) {
   $app.innerHTML = h;
   if (presetSite && document.getElementById('site')) document.getElementById('site').value = presetSite;
   const ta = document.getElementById('text');
+  if (presetText) ta.value = presetText;
   const stopMic = attachMic(document.getElementById('mic'), document.getElementById('miclabel'), ta);
   document.getElementById('send').onclick = async () => {
     stopMic();
@@ -290,13 +418,29 @@ async function send(t, req) {
   try {
     const r = await call(req);
     if (r.pending) return askMissing(t, req, r);
-    STATUS = null; result(r);
+    STATUS = null; result(r, req);
   } catch (e) { header(t.label, '', () => home(true)); showError(e.message); }
+}
+
+/* A hazard where someone was hurt also needs an incident report (incident reporting rule). */
+function injuryHtml(r) {
+  if (!r || !r.needsIncident) return '';
+  return '<div class="card reminders"><div class="rem"><b>Someone was hurt – an incident report is also required</b>' +
+    '<div class="muted">Whenever a worker is injured, an incident report must be completed. It goes on the worker\'s file and the client\'s records and is sent to the client.</div>' +
+    '<button class="btn secondary" id="startInc">Start the incident report</button></div></div>';
+}
+function bindInjury(r, req) {
+  const b = document.getElementById('startInc'); if (!b) return;
+  b.onclick = () => {
+    const t = (STATUS && STATUS.types || []).find(x => /incident/i.test(x.label));
+    if (!t) return home(true);
+    report(t, req && req.site, req ? req.text + (req.extra && req.extra.length ? '\n' + req.extra.join('\n') : '') : '');
+  };
 }
 
 function askMissing(t, req, r) {
   header('Before we save', t.label, () => { stopMic(); home(); });
-  $app.innerHTML = '<div class="card stack"><h2>Please add these details</h2>' +
+  $app.innerHTML = injuryHtml(r) + '<div class="card stack"><h2>Please add these details</h2>' +
     '<p class="muted">Nothing is saved yet. Say the missing details and we\'ll finish the report.</p>' +
     r.missing.map(q => '<div class="q">' + esc(q) + '</div>').join('') +
     '<div class="mic-wrap"><button class="mic" id="mic3" aria-label="Talk">' + MIC_SVG + '</button><div class="mic-label" id="miclabel3">Tap to talk</div></div>' +
@@ -304,6 +448,7 @@ function askMissing(t, req, r) {
     '<button class="btn" id="send3">Add and finish</button>' +
     '<button class="btn secondary" id="anyway">I don\'t know – save without it</button></div>';
   const ta = document.getElementById('text3');
+  bindInjury(r, req);
   const stopMic = attachMic(document.getElementById('mic3'), document.getElementById('miclabel3'), ta);
   document.getElementById('send3').onclick = () => {
     stopMic();
@@ -314,14 +459,15 @@ function askMissing(t, req, r) {
 }
 
 /* ===== result + follow-up questions ===== */
-function result(r) {
+function result(r, req) {
   header('Saved', r.type || '', () => home(true));
-  let h = '<div class="card done stack"><div class="tick">✓</div><div><b>' + esc(r.title) + '</b></div>' +
+  let h = injuryHtml(r) + '<div class="card done stack"><div class="tick">✓</div><div><b>' + esc(r.title) + '</b></div>' +
     '<div class="muted">Saved, filed and the PDF is in Drive. <a class="link" href="' + esc(r.link) + '" target="_blank">View PDF</a></div></div>';
-  if (r.missing && r.missing.length && r.ref) { $app.innerHTML = h; return addDetails(r, true); }
+  if (r.missing && r.missing.length && r.ref) { $app.innerHTML = h; bindInjury(r, req); return addDetails(r, true); }
   if (r.missing && r.missing.length) h += '<div class="card"><h2>Still missing</h2>' + r.missing.map(q => '<div class="q">' + esc(q) + '</div>').join('') + '<p class="muted">Send a new request with these details.</p></div>';
   h += '<button class="btn" id="home">Done</button>';
   $app.innerHTML = h;
+  bindInjury(r, req);
   document.getElementById('home').onclick = () => home(true);
 }
 
