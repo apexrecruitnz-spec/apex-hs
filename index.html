@@ -141,6 +141,11 @@ try { if (KEY) localStorage.setItem('apexhs_k', KEY); else KEY = localStorage.ge
 
 const $mark = document.getElementById('mark'), $app = document.getElementById('app'), $title = document.getElementById('title'), $sub = document.getElementById('subtitle'), $back = document.getElementById('back');
 let STATUS = null;
+/* Speed: the last home screen is kept on this phone. It shows straight away while fresh data loads quietly. */
+let ON_HOME = false, REFRESHING = false;
+try { const sv = JSON.parse(localStorage.getItem('apexhs_status') || 'null'); if (sv && sv.k === KEY && sv.s) STATUS = sv.s; } catch (e) {}
+function setStatus(s) { STATUS = s; try { localStorage.setItem('apexhs_status', JSON.stringify({ k: KEY, s: s })); } catch (e) {} }
+function forgetStatus() { STATUS = null; try { localStorage.removeItem('apexhs_status'); } catch (e) {} }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 async function call(body) {
@@ -149,7 +154,7 @@ async function call(body) {
   if (!j.ok) throw new Error(j.error || 'Something went wrong.');
   return j;
 }
-function header(title, sub, back) { $app.classList.remove('dash'); $title.textContent = title; $sub.textContent = sub || 'Health & Safety'; $back.classList.toggle('hidden', !back); $mark.classList.toggle('hidden', !!back); $back.onclick = back || null; window.scrollTo(0, 0); }
+function header(title, sub, back) { ON_HOME = false; $app.classList.remove('dash'); $title.textContent = title; $sub.textContent = sub || 'Health & Safety'; $back.classList.toggle('hidden', !back); $mark.classList.toggle('hidden', !!back); $back.onclick = back || null; window.scrollTo(0, 0); }
 function showError(msg, retry) {
   $app.innerHTML = '<div class="card stack"><div class="err">' + esc(msg) + '</div>' + (retry ? '<button class="btn secondary" id="retry">Try again</button>' : '') + '</div>';
   if (retry) document.getElementById('retry').onclick = retry;
@@ -405,13 +410,36 @@ function teamView(S) {
   $app.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => authorise(O.waiting[+b.dataset.auth]));
   bindSummaries(S);
   bindMore(() => teamView(S));
+  ON_HOME = true;
 }
 
 /* ===== home ===== */
 async function home(refresh) {
-  header('Kia ora' + (STATUS ? ' ' + STATUS.first : ''), STATUS ? STATUS.company + ' Health & Safety' : '');
-  if (!STATUS || refresh) { loading('Loading your H&S…'); try { STATUS = await call({ action: 'status' }); } catch (e) { return showError(e.message, () => home(true)); } }
-  const S = STATUS; header('Kia ora ' + S.first, S.company + ' Health & Safety');
+  const quiet = !!STATUS && refresh;   // a saved screen is shown at once, then brought up to date
+  if (!STATUS) {
+    header('Kia ora', '');
+    loading('Loading your H&S…'); try { setStatus(await call({ action: 'status' })); } catch (e) { return showError(e.message, () => home(true)); }
+  }
+  drawHome(STATUS); ON_HOME = true;
+  if (quiet) refreshQuietly();
+}
+/* Fetch fresh data in the background. The screen is only redrawn if something changed (and only if still on the home screen). */
+function refreshQuietly() {
+  if (REFRESHING) return; REFRESHING = true;
+  const was = $sub.textContent; if (ON_HOME) $sub.textContent = 'Updating…';
+  const before = JSON.stringify(STATUS);
+  call({ action: 'status' }).then(s => {
+    setStatus(s);
+    if (!ON_HOME) return;
+    if (JSON.stringify(s) === before) { $sub.textContent = was; return; }
+    const y = window.scrollY; drawHome(STATUS); ON_HOME = true; window.scrollTo(0, y);
+  }).catch(e => {
+    if (e instanceof TypeError) { if (ON_HOME) $sub.textContent = 'No connection – showing your last update'; return; }
+    forgetStatus(); if (ON_HOME) showError(e.message, () => home(true));   // e.g. the link was turned off
+  }).then(() => { REFRESHING = false; });
+}
+function drawHome(S) {
+  header('Kia ora ' + S.first, S.company + ' Health & Safety');
   if (S.overview) {
     let view = 'team'; try { view = localStorage.getItem('apexhs_view') || 'team'; } catch (e) {}
     if (view === 'team') return teamView(S);
@@ -574,7 +602,7 @@ function addDetails(r, append) {
 
 /* ===== start ===== */
 if (!KEY) { header('Apex H&S', ''); showError('Open this app from your personal link (ask the office for it). After that it remembers you on this phone.'); }
-else home();
+else home(true);
 if ('serviceWorker' in navigator) { /* not needed – kept simple so updates show straight away */ }
 </script>
 </body>
