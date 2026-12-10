@@ -107,6 +107,22 @@
   .err { background:var(--redbg); color:var(--red); border-radius:10px; padding:12px; font-weight:600; }
   a.link { color:var(--navy); font-weight:600; }
   .hidden { display:none !important; }
+
+  /* Desktop: dashboard of boxes in three columns (phones keep one column) */
+  @media (min-width: 960px) {
+    header .row { max-width:1280px; margin:0 auto; }
+    main.dash { max-width:1280px; padding:24px 24px 40px; }
+    main.dash > .seg { width:380px; margin-bottom:20px; }
+    main.dash > .tiles-sec { margin:0 0 20px; }
+    main.dash .tiles-sec .grid { grid-template-columns:repeat(7, minmax(0, 1fr)); }
+    main.dash .tiles-sec .grid .wide { grid-column:auto; flex-direction:column; align-items:flex-start; justify-content:space-between; min-height:104px; }
+    .cols { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; align-items:start; }
+    .col { display:flex; flex-direction:column; gap:20px; min-width:0; }
+    .col > * { margin:0 !important; }
+    .col > .sec { background:var(--card); border-radius:14px; padding:16px; box-shadow:0 1px 2px rgba(16,24,40,.06); }
+    .col > .sec .list { padding:0; border-radius:0; }
+    main.dash > p.tip { margin-top:24px; }
+  }
   @media (prefers-reduced-motion: reduce) { .mic.on, .spinner { animation:none; } }
 </style>
 </head>
@@ -133,7 +149,7 @@ async function call(body) {
   if (!j.ok) throw new Error(j.error || 'Something went wrong.');
   return j;
 }
-function header(title, sub, back) { $title.textContent = title; $sub.textContent = sub || 'Health & Safety'; $back.classList.toggle('hidden', !back); $mark.classList.toggle('hidden', !!back); $back.onclick = back || null; window.scrollTo(0, 0); }
+function header(title, sub, back) { $app.classList.remove('dash'); $title.textContent = title; $sub.textContent = sub || 'Health & Safety'; $back.classList.toggle('hidden', !back); $mark.classList.toggle('hidden', !!back); $back.onclick = back || null; window.scrollTo(0, 0); }
 function showError(msg, retry) {
   $app.innerHTML = '<div class="card stack"><div class="err">' + esc(msg) + '</div>' + (retry ? '<button class="btn secondary" id="retry">Try again</button>' : '') + '</div>';
   if (retry) document.getElementById('retry').onclick = retry;
@@ -163,6 +179,24 @@ function attachMic(btn, labelEl, textarea) {
 }
 const MIC_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>';
 
+/* ===== Desktop dashboard: on wide screens the boxes sit in three columns ===== */
+const DASH = {
+  me: [['overdue'], ['todo', 'finish'], ['coming']],
+  team: [['waiting', 'summaries'], ['teamover', 'soon', 'register'], ['team', 'recent']]
+};
+const WIDE = window.matchMedia('(min-width: 960px)');
+let REDRAW = null;
+function dashLayout(key, redraw) {
+  REDRAW = redraw; $app.classList.add('dash');
+  if (!WIDE.matches) return;
+  const boxes = {}; $app.querySelectorAll('[data-box]').forEach(b => { boxes[b.dataset.box] = b; });
+  const cols = document.createElement('div'); cols.className = 'cols';
+  DASH[key].forEach(list => { const c = document.createElement('div'); c.className = 'col';
+    list.forEach(k => { if (boxes[k]) c.appendChild(boxes[k]); }); cols.appendChild(c); });
+  $app.insertBefore(cols, $app.querySelector(':scope > .tip'));
+}
+WIDE.addEventListener('change', () => { if (REDRAW && $app.classList.contains('dash')) { const y = window.scrollY; REDRAW(); window.scrollTo(0, y); } });
+
 /* ===== Report buttons: safety-sign colours, so the urgent ones stand out ===== */
 const I = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
 const TILE = {
@@ -179,7 +213,7 @@ function tilesHtml(S) {
   const idx = S.types.map((t, i) => i).sort((a, b) => {
     const x = TILE_ORDER.indexOf(S.types[a].label), y = TILE_ORDER.indexOf(S.types[b].label);
     return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
-  return '<section class="sec"><h2>Report something</h2><p class="sub2">Tap one, then talk.</p><div class="grid">' + idx.map((i, n) => {
+  return '<section class="sec tiles-sec"><h2>Report something</h2><p class="sub2">Tap one, then talk.</p><div class="grid">' + idx.map((i, n) => {
     const t = S.types[i], st = TILE[t.label] || ['', ''];
     return '<button class="tile ' + st[0] + (n === 0 ? ' wide' : '') + '" data-i="' + i + '">' + st[1] + '<span>' + esc(t.label) + '</span></button>'; }).join('') + '</div></section>';
 }
@@ -195,7 +229,7 @@ const uniq = (arr, key) => arr.filter((x, i, a) => a.findIndex(y => key(y) === k
 /* ===== To do this month: monthly requirements with a progress bar ===== */
 function todoHtml(S) {
   const T = S.todo || []; if (!T.length) return '';
-  return '<section class="sec"><h2>To do this month <span class="pill ' + esc(S.month.rag) + '">' + esc(S.month.rag) + '</span></h2><div class="list">' + T.map(t => {
+  return '<section class="sec" data-box="todo"><h2>To do this month <span class="pill ' + esc(S.month.rag) + '">' + esc(S.month.rag) + '</span></h2><div class="list">' + T.map(t => {
     const pct = Math.min(100, Math.round(100 * t.done / Math.max(1, t.target)));
     return '<div class="todo"><div class="rec"><span>' + esc(t.title) + '</span><b>' + (t.complete ? '<span class="donebadge">✓ Completed</span>' : t.done + ' of ' + t.target) + '</b></div>' +
       '<div class="bar"><i style="width:' + pct + '%;background:' + (t.complete ? 'var(--green)' : 'var(--accent)') + '"></i></div></div>';
@@ -210,7 +244,7 @@ function countdownBar(days) {
 /* ===== reminders: overdue, or started and left unfinished for 5+ days ===== */
 function remindersHtml(S) {
   const R = S.reminders || []; if (!R.length) return '';
-  return '<div class="card reminders"><h2>Overdue (' + R.length + ')</h2>' + R.map((r, i) =>
+  return '<div class="card reminders" data-box="overdue"><h2>Overdue (' + R.length + ')</h2>' + R.map((r, i) =>
     '<div class="rem ' + (r.kind === 'unfinished' ? 'unfinished' : '') + '"><b>' + (r.kind === 'overdue' ? '' : 'Unfinished: ') + esc(r.title) + '</b>' +
     '<div class="muted">' + esc(r.detail) + '</div>' +
     (r.actionId ? '<button class="btn secondary" data-rem="' + i + '">Mark done</button>' : r.fix ? '<button class="btn secondary" data-rem="' + i + '">Add details</button>' : r.draft ? '<button class="btn secondary" data-rem="' + i + '">Finish report</button>' : r.start ? '<button class="btn secondary" data-rem="' + i + '">Start ' + esc(r.start.toLowerCase()) + ' now</button>' : '') +
@@ -274,7 +308,7 @@ function summariesHtml(O) {
   const M = O.summaries || []; if (!M.length) return '';
   const m = M[SUM_MONTH] || M[0];
   const rows = [Object.assign({ company: true }, m.company)].concat(m.clients);
-  return '<section class="sec"><h2>Monthly summaries</h2><div class="list" style="padding:12px 14px">' +
+  return '<section class="sec" data-box="summaries"><h2>Monthly summaries</h2><div class="list" style="padding:12px 14px">' +
     '<div class="seg" style="box-shadow:none;background:var(--bg)">' + M.map((x, i) => '<button data-sm="' + i + '" class="' + (x === m ? 'on' : '') + '">' + esc(x.label) + '</button>').join('') + '</div>' +
     '<p class="muted">Enter the hours worked, make the PDF, check it, then send. Each one covers SSSP Forms 2, 4, 5, 6 and 8.</p>' +
     rows.map((r, i) => '<div class="sumrow"><div class="rec"><b>' + (r.company ? 'Company-wide (for you)' : esc(r.client)) + '</b>' +
@@ -327,17 +361,17 @@ function teamView(S) {
   header('Team overview', O.month);
   const pdf = u => u ? ' <a class="link" href="' + esc(u) + '" target="_blank">PDF</a>' : '';
   let h = viewSwitch(S, 'team');
-  if (O.waiting.length) h += '<div class="card reminders"><h2>Waiting on you (' + O.waiting.length + ')</h2>' + O.waiting.map((w, i) =>
+  if (O.waiting.length) h += '<div class="card reminders" data-box="waiting"><h2>Waiting on you (' + O.waiting.length + ')</h2>' + O.waiting.map((w, i) =>
     '<div class="rem' + (w.kind === 'hazard' ? ' unfinished' : '') + '"><span class="who">' + esc(w.who) + '</span><b>' + (w.kind === 'hazard' ? 'Hazard: ' : 'Incident: ') + esc(w.title) + '</b>' +
     '<div class="muted">' + esc(w.date) + (w.kind === 'hazard' ? '. Authorise the actions and record feedback.' : (w.authorised ? '. Authorised, not yet sent to the client.' : '. Authorise the actions and send to the client.')) +
     (w.notifiable ? ' · <b style="display:inline;color:var(--red)">Possibly notifiable – check with WorkSafe</b>' : '') + pdf(w.pdf) + '</div>' +
     '<button class="sbtn" style="margin-top:8px" data-auth="' + i + '">' + (w.kind === 'hazard' ? 'Review and authorise' : (w.authorised ? 'Send to client' : 'Review, authorise and send')) + '</button></div>').join('') + '</div>';
-  h += '<div class="card' + (O.needs.length ? ' reminders' : '') + '"><h2>Overdue across the team (' + O.needs.length + ')</h2>' + (O.needs.length ? capped(O.needs.map(n =>
+  h += '<div class="card' + (O.needs.length ? ' reminders' : '') + '" data-box="teamover"><h2>Overdue across the team (' + O.needs.length + ')</h2>' + (O.needs.length ? capped(O.needs.map(n =>
     '<div class="rem ' + (n.kind === 'unfinished' ? 'unfinished' : '') + '"><span class="who">' + esc(n.who) + '</span><b>' + (n.kind === 'overdue' ? '' : 'Unfinished: ') + esc(n.title) + '</b><div class="muted">' + esc(n.detail) + '</div></div>'), 3, 'needs')
     : '<p class="muted">Nothing overdue or left unfinished.</p>') + '</div>';
   const byWho = name => O.needs.filter(n => n.who === name);
   const recentBy = name => O.recent.filter(r => r.who === name);
-  h += '<section class="sec"><h2>The team this month</h2><div class="list">' + (O.team.length ? O.team.map(t => {
+  h += '<section class="sec" data-box="team"><h2>The team this month</h2><div class="list">' + (O.team.length ? O.team.map(t => {
     const mine = byWho(t.name), rec = recentBy(t.name);
     return '<details class="person"><summary><div class="nm"><b>' + esc(t.name) + '</b><span class="mini">' +
       t.talks + '/' + O.talksTarget + ' talks · ' + t.talkSites + '/' + O.sitesTarget + ' sites' +
@@ -354,19 +388,19 @@ function teamView(S) {
   h += summariesHtml(O);
   if (O.soon.length) {
     const soon = uniq(O.soon, x => x.who + '|' + x.title + '|' + x.due), people = uniq(soon.map(x => x.who), x => x);
-    h += '<section class="sec"><h2>Coming up in the next 45 days</h2><div class="list">' + people.map(p => { const mine = soon.filter(x => x.who === p);
+    h += '<section class="sec" data-box="soon"><h2>Coming up in the next 45 days</h2><div class="list">' + people.map(p => { const mine = soon.filter(x => x.who === p);
       return '<details class="person"><summary><div class="nm"><b>' + esc(p) + '</b><span class="mini">Next: ' + esc(mine[0].title) + ', ' + esc(mine[0].due) + '</span></div><span class="pill Amber">' + mine.length + '</span></summary>' +
         mine.map(x => '<div class="item">' + esc(x.title) + '<div class="muted">Due ' + esc(x.due) + '</div></div>').join('') + '</details>'; }).join('') + '</div></section>';
   }
-  if (O.register) h += '<section class="sec"><h2>Register of Injuries</h2><div class="list"><div class="item rec"><span>' + O.register.rows + ' entr' + (O.register.rows === 1 ? 'y' : 'ies') + ' for ' + O.register.injuries +
+  if (O.register) h += '<section class="sec" data-box="register"><h2>Register of Injuries</h2><div class="list"><div class="item rec"><span>' + O.register.rows + ' entr' + (O.register.rows === 1 ? 'y' : 'ies') + ' for ' + O.register.injuries +
     ' injur' + (O.register.injuries === 1 ? 'y' : 'ies') + ' in the incident reports</span><span class="pill ' + (O.register.matches ? 'Green">Matches' : 'Red">Check') + '</span></div>' +
     (O.register.matches ? '' : '<p class="muted">' + O.register.mismatched + ' incident(s) don\'t match yet. The register is corrected automatically each morning.</p>') + '</div></section>';
-  h += '<section class="sec"><h2>Recent reports</h2><p class="sub2">Last 14 days</p><div class="list">' + (O.recent.length ? capped(O.recent.map(r =>
+  h += '<section class="sec" data-box="recent"><h2>Recent reports</h2><p class="sub2">Last 14 days</p><div class="list">' + (O.recent.length ? capped(O.recent.map(r =>
     '<div class="item rec"><span><span class="who">' + esc(r.who) + '</span><br><b>' + esc(r.type) + '</b>: ' + esc(r.title) +
     '<div class="muted">' + esc(r.date) + (r.status ? ', ' + esc(r.status) : '') + '</div></span>' + (r.pdf ? '<a class="sbtn" href="' + esc(r.pdf) + '" target="_blank">PDF</a>' : '') + '</div>'), 5, 'recent')
     : '<p class="muted">No reports in the last 14 days.</p>') + '</div></section>';
-  if (S.dashboard) h += '<p style="text-align:center"><a class="link" href="' + esc(S.dashboard) + '" target="_blank">Open the full registers (Google Sheet)</a></p>';
-  $app.innerHTML = h;
+  if (S.dashboard) h += '<p class="tip" style="text-align:center"><a class="link" href="' + esc(S.dashboard) + '" target="_blank">Open the full registers (Google Sheet)</a></p>';
+  $app.innerHTML = h; dashLayout('team', () => teamView(S));
   bindSwitch();
   $app.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => authorise(O.waiting[+b.dataset.auth]));
   bindSummaries(S);
@@ -392,14 +426,14 @@ async function home(refresh) {
       '<div class="muted">Due ' + esc(a.due) + (a.client ? ', ' + esc(a.client) : '') + '</div></span>' +
       (a.id ? '<button class="sbtn" data-done="' + i + '">Mark done</button>' : '') + '</div>'));
   let h = viewSwitch(S, 'me') + remindersHtml(S) + todoHtml(S) + tilesHtml(S) +
-    '<section class="sec"><h2>Coming up</h2><div class="list">' +
+    '<section class="sec" data-box="coming"><h2>Coming up</h2><div class="list">' +
     (cuRows.length ? capped(cuRows, 3, 'cu') : '<p class="muted">Nothing due in the next 45 days.</p>') + '</div></section>';
   const remRefs = (S.reminders || []).filter(r => r.fix).map(r => r.fix.ref);
   const recent = S.needsInfo.filter(n => remRefs.indexOf(n.ref) < 0);
-  if (recent.length) h += '<section class="sec"><h2>Finish these reports</h2><div class="list">' + capped(recent.map((n, i) =>
+  if (recent.length) h += '<section class="sec" data-box="finish"><h2>Finish these reports</h2><div class="list">' + capped(recent.map((n, i) =>
     '<div class="item"><b>' + esc(n.title) + '</b><div class="muted">Missing: ' + esc(n.missing.join(', ')) + '</div><button class="sbtn" style="margin-top:8px" data-fix="' + i + '">Add details</button></div>'), 3, 'fin') + '</div></section>';
-  h += '<p class="muted" style="text-align:center">Tip: add this page to your home screen.</p>';
-  $app.innerHTML = h;
+  h += '<p class="muted tip" style="text-align:center">Tip: add this page to your home screen.</p>';
+  $app.innerHTML = h; dashLayout('me', () => home());
   bindSwitch();
   $app.querySelectorAll('[data-done]').forEach(b => b.onclick = () => closeAction(upcoming[+b.dataset.done]));
   $app.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => { const x = comingUp[+b.dataset.cu]; const st = S.types.find(t => t.label === x.start); if (st) report(st, x.site, x.text); });
