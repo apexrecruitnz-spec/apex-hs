@@ -86,7 +86,7 @@
   .item { padding:12px 0; border-top:1px solid var(--line); font-size:16px; } .item:first-of-type { border-top:0; }
   .muted { color:var(--muted); font-size:14px; } .late { color:var(--red); font-weight:700; font-size:14px; }
   label.f { display:block; font-size:14px; color:var(--muted); margin:0 0 6px; font-weight:600; }
-  select, textarea, input[type=text] { width:100%; font:inherit; font-size:16px; border:1.5px solid var(--line); border-radius:10px; padding:12px; background:#fff; color:var(--ink); }
+  select, textarea, input[type=text], input[type=search] { width:100%; font:inherit; font-size:16px; border:1.5px solid var(--line); border-radius:10px; padding:12px; background:#fff; color:var(--ink); }
   textarea { min-height:150px; resize:vertical; }
   .mic-wrap { display:flex; flex-direction:column; align-items:center; padding:8px 0 4px; }
   .mic { width:112px; height:112px; border-radius:50%; border:0; background:var(--navy); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(6,30,68,.35); }
@@ -107,13 +107,21 @@
   .err { background:var(--redbg); color:var(--red); border-radius:10px; padding:12px; font-weight:600; }
   a.link { color:var(--navy); font-weight:600; }
   .hidden { display:none !important; }
+  .look { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .look .sbtn { min-height:64px; min-width:0; width:100%; padding:8px 4px; flex-direction:column; justify-content:center; gap:4px; font-size:16px; }
+  .look .sbtn svg { width:22px; height:22px; flex:none; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:14px; margin:0 0 10px; }
+  .kv dt { color:var(--muted); } .kv dd { margin:0; }
+  .grp { font-family:var(--head); font-size:16px; font-weight:700; color:var(--navy); margin:16px 2px 6px; }
+  .btnrow { display:flex; gap:8px; flex-wrap:wrap; padding-bottom:12px; }
 
   /* Desktop: dashboard of boxes in three columns (phones keep one column) */
   @media (min-width: 960px) {
     header .row { max-width:1280px; margin:0 auto; }
     main.dash { max-width:1280px; padding:24px 24px 40px; }
     main.dash > .seg { width:380px; margin-bottom:20px; }
-    main.dash > .tiles-sec { margin:0 0 20px; }
+    main.dash > .tiles-sec, main.dash > .look-sec { margin:0 0 20px; }
+    main.dash > .look-sec .look { max-width:640px; }
     main.dash .tiles-sec .grid { grid-template-columns:repeat(7, minmax(0, 1fr)); }
     main.dash .tiles-sec .grid .wide { grid-column:auto; flex-direction:column; align-items:flex-start; justify-content:space-between; min-height:104px; }
     .cols { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; align-items:start; }
@@ -154,7 +162,7 @@ async function call(body) {
   if (!j.ok) throw new Error(j.error || 'Something went wrong.');
   return j;
 }
-function header(title, sub, back) { ON_HOME = false; $app.classList.remove('dash'); $title.textContent = title; $sub.textContent = sub || 'Health & Safety'; $back.classList.toggle('hidden', !back); $mark.classList.toggle('hidden', !!back); $back.onclick = back || null; window.scrollTo(0, 0); }
+function header(title, sub, back) { ON_HOME = false; LOOK_ON = ''; $app.classList.remove('dash'); $title.textContent = title; $sub.textContent = sub || 'Health & Safety'; $back.classList.toggle('hidden', !back); $mark.classList.toggle('hidden', !!back); $back.onclick = back || null; window.scrollTo(0, 0); }
 function showError(msg, retry) {
   $app.innerHTML = '<div class="card stack"><div class="err">' + esc(msg) + '</div>' + (retry ? '<button class="btn secondary" id="retry">Try again</button>' : '') + '</div>';
   if (retry) document.getElementById('retry').onclick = retry;
@@ -365,7 +373,7 @@ function teamView(S) {
   const O = S.overview;
   header('Team overview', O.month);
   const pdf = u => u ? ' <a class="link" href="' + esc(u) + '" target="_blank">PDF</a>' : '';
-  let h = viewSwitch(S, 'team');
+  let h = viewSwitch(S, 'team') + lookHtml();
   if (O.waiting.length) h += '<div class="card reminders" data-box="waiting"><h2>Waiting on you (' + O.waiting.length + ')</h2>' + O.waiting.map((w, i) =>
     '<div class="rem' + (w.kind === 'hazard' ? ' unfinished' : '') + '"><span class="who">' + esc(w.who) + '</span><b>' + (w.kind === 'hazard' ? 'Hazard: ' : 'Incident: ') + esc(w.title) + '</b>' +
     '<div class="muted">' + esc(w.date) + (w.kind === 'hazard' ? '. Authorise the actions and record feedback.' : (w.authorised ? '. Authorised, not yet sent to the client.' : '. Authorise the actions and send to the client.')) +
@@ -406,7 +414,7 @@ function teamView(S) {
     : '<p class="muted">No reports in the last 14 days.</p>') + '</div></section>';
   if (S.dashboard) h += '<p class="tip" style="text-align:center"><a class="link" href="' + esc(S.dashboard) + '" target="_blank">Open the full registers (Google Sheet)</a></p>';
   $app.innerHTML = h; dashLayout('team', () => teamView(S));
-  bindSwitch();
+  bindSwitch(); bindLook();
   $app.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => authorise(O.waiting[+b.dataset.auth]));
   bindSummaries(S);
   bindMore(() => teamView(S));
@@ -453,7 +461,7 @@ function drawHome(S) {
     upcoming.map((a, i) => '<div class="item rec"><span>' + esc(a.title) +
       '<div class="muted">Due ' + esc(a.due) + (a.client ? ', ' + esc(a.client) : '') + '</div></span>' +
       (a.id ? '<button class="sbtn" data-done="' + i + '">Mark done</button>' : '') + '</div>'));
-  let h = viewSwitch(S, 'me') + remindersHtml(S) + todoHtml(S) + tilesHtml(S) +
+  let h = viewSwitch(S, 'me') + remindersHtml(S) + todoHtml(S) + tilesHtml(S) + lookHtml() +
     '<section class="sec" data-box="coming"><h2>Coming up</h2><div class="list">' +
     (cuRows.length ? capped(cuRows, 3, 'cu') : '<p class="muted">Nothing due in the next 45 days.</p>') + '</div></section>';
   const remRefs = (S.reminders || []).filter(r => r.fix).map(r => r.fix.ref);
@@ -462,7 +470,7 @@ function drawHome(S) {
     '<div class="item"><b>' + esc(n.title) + '</b><div class="muted">Missing: ' + esc(n.missing.join(', ')) + '</div><button class="sbtn" style="margin-top:8px" data-fix="' + i + '">Add details</button></div>'), 3, 'fin') + '</div></section>';
   h += '<p class="muted tip" style="text-align:center">Tip: add this page to your home screen.</p>';
   $app.innerHTML = h; dashLayout('me', () => home());
-  bindSwitch();
+  bindSwitch(); bindLook();
   $app.querySelectorAll('[data-done]').forEach(b => b.onclick = () => closeAction(upcoming[+b.dataset.done]));
   $app.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => { const x = comingUp[+b.dataset.cu]; const st = S.types.find(t => t.label === x.start); if (st) report(st, x.site, x.text); });
   $app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => report(S.types[+b.dataset.i]));
@@ -597,6 +605,99 @@ function addDetails(r, append) {
     try { const u = await call({ action: 'fix', ref: r.ref, text: text }); u.type = r.type; STATUS = null; result(u); }
     catch (e) { showError(e.message, () => home(true)); }
   };
+}
+
+/* ===== Look-up screens: sites, vehicles and deadlines, so nobody needs to open the spreadsheet ===== */
+let REG = null, LOOK_ON = '';
+try { const sv = JSON.parse(localStorage.getItem('apexhs_reg') || 'null'); if (sv && sv.k === KEY && sv.r) REG = sv.r; } catch (e) {}
+const LOOK = { q: '', all: false };
+const LOOK_TITLE = { sites: 'Sites', vehicles: 'Vehicles', deadlines: 'Deadlines' };
+function lookHtml() {
+  return '<section class="sec look-sec"><h2>Look up</h2><div class="look">' +
+    '<button class="sbtn" data-look="sites">' + I('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') + 'Sites</button>' +
+    '<button class="sbtn" data-look="vehicles">' + I('<path d="M5 17h14M3 17v-4l2-5h14l2 5v4"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>') + 'Vehicles</button>' +
+    '<button class="sbtn" data-look="deadlines">' + I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>') + 'Deadlines</button></div></section>';
+}
+function bindLook() { $app.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { LOOK.q = ''; window.scrollTo(0, 0); lookup(b.dataset.look); }); }
+async function lookup(which) {
+  header(LOOK_TITLE[which], 'Updating…', () => home()); LOOK_ON = which;
+  if (REG) drawLook(which); else loading('Loading ' + LOOK_TITLE[which].toLowerCase() + '…');
+  try {
+    const r = await call({ action: 'registers' }); REG = r;
+    try { localStorage.setItem('apexhs_reg', JSON.stringify({ k: KEY, r: r })); } catch (e) {}
+    if (LOOK_ON !== which) return;
+    $sub.textContent = 'Health & Safety'; drawLook(which);
+  } catch (e) {
+    if (LOOK_ON !== which) return;
+    if (REG && e instanceof TypeError) $sub.textContent = 'No connection – showing your last update';
+    else showError(e.message, () => lookup(which));
+  }
+}
+function dueInfo(days, due) {
+  if (days === null || days === undefined) return { txt: due ? 'Due ' + due : 'No date set', cls: 'Amber' };
+  if (days < 0) return { txt: due ? 'Overdue – was due ' + due : 'Overdue', cls: 'Red' };
+  if (days === 0) return { txt: 'Due today', cls: 'Red' };
+  if (days <= 14) return { txt: 'Due in ' + days + ' day' + (days === 1 ? '' : 's') + ', ' + due, cls: 'Amber' };
+  return { txt: 'Due ' + due, cls: 'Green' };
+}
+const kvHtml = rows => '<dl class="kv">' + rows.filter(r => r[1]).map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>';
+function startReport(label, site, text) { const st = STATUS && STATUS.types.find(t => t.label === label); if (st) report(st, site, text); }
+function drawLook(which) {
+  const R = REG, items = R[which] || [];
+  const anyMine = items.some(x => x.mine), all = LOOK.all || !anyMine;
+  const ph = { sites: 'Search sites, clients, addresses…', vehicles: 'Search rego, car or driver…', deadlines: 'Search deadlines…' }[which];
+  $app.innerHTML = (anyMine ? '<div class="seg"><button data-all="0" class="' + (all ? '' : 'on') + '">Mine</button><button data-all="1" class="' + (all ? 'on' : '') + '">Everyone</button></div>' : '') +
+    '<input type="search" id="lookq" placeholder="' + ph + '" value="' + esc(LOOK.q) + '" autocomplete="off" aria-label="Search">' +
+    '<div id="lookList"></div>' +
+    (R.sheet ? '<p class="tip" style="text-align:center"><a class="link" href="' + esc(R.sheet) + '" target="_blank">Open the spreadsheet</a></p>' : '');
+  $app.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { LOOK.all = b.dataset.all === '1'; drawLook(which); });
+  const q = document.getElementById('lookq');
+  q.oninput = () => { LOOK.q = q.value; drawLookList(which, all); };
+  drawLookList(which, all);
+}
+function drawLookList(which, all) {
+  const words = LOOK.q.toLowerCase().split(' ').filter(Boolean);
+  const hit = parts => { const t = parts.join(' ').toLowerCase(); return words.every(w => t.indexOf(w) >= 0); };
+  const box = document.getElementById('lookList'); let h = '';
+  if (which === 'sites') {
+    const list = REG.sites.filter(s => (all || s.mine) && hit([s.site, s.client, s.address, s.consultant, s.contact]));
+    h = list.length ? '<div class="list">' + list.map((s, i) => { const d = s.active ? dueInfo(s.nextDays, s.nextDue) : { txt: 'Not active', cls: 'Amber' };
+      return '<details class="person"><summary><div class="nm"><b>' + esc(s.site) + '</b><span class="mini">' + esc(s.client) + (all && s.consultant ? ' · ' + esc(s.consultant) : '') + '</span></div>' +
+        '<span class="pill ' + d.cls + '">' + (s.active ? (s.nextDays === null ? 'No date' : s.nextDays < 0 ? 'Overdue' : s.nextDays <= 14 ? s.nextDays + ' days' : 'OK') : 'Inactive') + '</span></summary>' +
+        kvHtml([['Address', s.address ? esc(s.address) + ' <a class="link" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.address) + '" target="_blank">Map</a>' : ''],
+          ['Client contact', esc(s.contact) + (s.contactEmail ? (s.contact ? ' · ' : '') + '<a class="link" href="mailto:' + esc(s.contactEmail) + '">' + esc(s.contactEmail) + '</a>' : '')],
+          ['Consultant', esc(s.consultant)], ['First placement', esc(s.firstPlaced)], ['Last inspection', esc(s.lastInspection) || 'None yet'],
+          ['Next inspection', s.active ? esc(d.txt) : ''], ['Last toolbox talk', esc(s.lastTalk) || 'None yet'], ['Open hazards', String(s.openHazards)]]) +
+        (s.active ? '<div class="btnrow"><button class="sbtn" data-go="' + i + '" data-t="Site inspection">Start inspection</button><button class="sbtn" data-go="' + i + '" data-t="Toolbox talk">Toolbox talk</button></div>' : '') + '</details>'; }).join('') + '</div>'
+      : '<div class="card"><p class="muted">' + (REG.sites.length ? 'No sites match.' : 'No sites yet. They are added on the ClientSites tab.') + '</p></div>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const s = list[+b.dataset.go]; startReport(b.dataset.t, s.client + ' – ' + s.site); });
+  } else if (which === 'vehicles') {
+    const list = REG.vehicles.filter(v => (all || v.mine) && hit([v.rego, v.makeModel, v.driver]));
+    h = list.length ? '<div class="list">' + list.map((v, i) => { const d = dueInfo(v.nextDays, v.nextDue);
+      const st = v.status || (v.nextDays !== null && v.nextDays < 0 ? 'Overdue' : '');
+      return '<div class="item"><div class="rec"><span><b>' + esc(v.rego) + '</b>' + (v.makeModel ? ' · ' + esc(v.makeModel) : '') + '<div class="muted">' + esc(v.driver || 'No driver set') + '</div></span>' +
+        (st ? '<span class="pill ' + (st === 'OK' ? 'Green' : st === 'Overdue' ? 'Red' : 'Amber') + '">' + esc(st) + '</span>' : '') + '</div>' +
+        kvHtml([['Last check', esc(v.lastCheck) || 'None yet'], ['Next check', '<span class="' + (d.cls === 'Red' ? 'late' : '') + '">' + esc(d.txt) + '</span>']]) +
+        (v.mine ? '<button class="sbtn" data-car="' + i + '">Start car check</button>' : '') + '</div>'; }).join('') + '</div>'
+      : '<div class="card"><p class="muted">' + (REG.vehicles.length ? 'No vehicles match.' : 'No vehicles yet. A car is added the first time its car check is done.') + '</p></div>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-car]').forEach(b => b.onclick = () => startReport('Car check'));
+  } else {
+    const list = REG.deadlines.filter(x => (all || x.mine) && hit([x.title, x.detail, x.who]));
+    const groups = [['Overdue', x => x.days < 0], ['Next 7 days', x => x.days >= 0 && x.days <= 7], ['Next 30 days', x => x.days > 7 && x.days <= 30], ['Later', x => x.days > 30]];
+    const START = { site: 'Site inspection', car: 'Car check', qual: 'Qualification' };
+    h = list.length ? groups.map(g => { const rows = list.filter(g[1]); if (!rows.length) return '';
+      return '<div class="grp">' + g[0] + ' (' + rows.length + ')</div><div class="list">' + rows.map(x => { const d = dueInfo(x.days, x.due), i = list.indexOf(x);
+        return '<div class="item rec"><span>' + esc(x.title) + '<div class="' + (d.cls === 'Red' ? 'late' : 'muted') + '">' + esc(x.detail ? x.detail + ' · ' : '') + esc(d.txt) + '</div>' +
+          (all ? '<span class="who" style="margin-top:4px">' + esc(x.who) + '</span>' : '') + '</span>' +
+          (x.mine && START[x.kind] ? '<button class="sbtn" data-dl="' + i + '">Start</button>' : '') +
+          (x.mine && x.kind === 'action' && x.id && x.type !== 'Missing info' ? '<button class="sbtn" data-dn="' + i + '">Mark done</button>' : '') + '</div>'; }).join('') + '</div>'; }).join('')
+      : '<div class="card"><p class="muted">' + (REG.deadlines.length ? 'Nothing matches.' : 'No deadlines.') + '</p></div>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { const x = list[+b.dataset.dl]; startReport(START[x.kind], x.site, x.text); });
+    box.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const x = list[+b.dataset.dn]; closeAction({ id: x.id, type: x.type, title: x.title, due: x.due }); });
+  }
 }
 
 /* ===== start ===== */
