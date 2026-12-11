@@ -86,7 +86,7 @@
   .item { padding:12px 0; border-top:1px solid var(--line); font-size:16px; } .item:first-of-type { border-top:0; }
   .muted { color:var(--muted); font-size:14px; } .late { color:var(--red); font-weight:700; font-size:14px; }
   label.f { display:block; font-size:14px; color:var(--muted); margin:0 0 6px; font-weight:600; }
-  select, textarea { width:100%; font:inherit; font-size:16px; border:1.5px solid var(--line); border-radius:10px; padding:12px; background:#fff; color:var(--ink); }
+  select, textarea, input[type=text] { width:100%; font:inherit; font-size:16px; border:1.5px solid var(--line); border-radius:10px; padding:12px; background:#fff; color:var(--ink); }
   textarea { min-height:150px; resize:vertical; }
   .mic-wrap { display:flex; flex-direction:column; align-items:center; padding:8px 0 4px; }
   .mic { width:112px; height:112px; border-radius:50%; border:0; background:var(--navy); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(6,30,68,.35); }
@@ -503,8 +503,7 @@ function report(t, presetSite, presetText) {
     '<div><label class="f" for="text">What you said (you can fix words here)</label><textarea id="text" placeholder="Your words appear here as you talk…"></textarea></div>';
   if (t.needsSite) h += '<div><label class="f" for="site">Client and site, if you didn\'t say it</label><select id="site"><option value="">Choose a site</option>' +
     S.sites.map(s => '<option>' + esc(s) + '</option>').join('') + '</select></div>';
-  if (t.needsWorker) h += '<div><label class="f" for="worker">Worker involved, if you didn\'t say it</label><select id="worker"><option value="">Choose a worker</option>' +
-    S.workers.map(w => '<option>' + esc(w) + '</option>').join('') + '</select></div>';
+  if (t.needsWorker) h += '<div><label class="f" for="worker">Worker\'s full name, if you didn\'t say it</label><input id="worker" type="text" autocomplete="off" autocapitalize="words" placeholder="Type their name"></div>';
   h += '<button class="btn" id="send">Send report</button></div>';
   $app.innerHTML = h;
   if (presetSite && document.getElementById('site')) document.getElementById('site').value = presetSite;
@@ -535,7 +534,7 @@ async function send(t, req) {
 function injuryHtml(r) {
   if (!r || !r.needsIncident) return '';
   return '<div class="card reminders"><div class="rem"><b>Someone was hurt – an incident report is also required</b>' +
-    '<div class="muted">Whenever a worker is injured, an incident report must be completed. It goes on the worker\'s file and the client\'s records and is sent to the client.</div>' +
+    '<div class="muted">Whenever a worker is injured, an incident report must be completed. It is saved under the client\'s site, with the worker\'s name in the file name, and sent to the client.</div>' +
     '<button class="btn secondary" id="startInc">Start the incident report</button></div></div>';
 }
 function bindInjury(r, req) {
